@@ -26,14 +26,15 @@ img{display:block;width:100%;height:auto}
 .gold{background:var(--gold)}
 nav{display:flex;align-items:center;gap:28px;padding-block:10px;font-size:17px}
 nav a{text-decoration:none}nav a:not(.go){padding-block:8px}nav a:not(.go):hover{text-decoration:underline}
-.brand{display:flex;align-items:center;gap:6px;font-weight:750;font-size:21px;margin-right:auto}.brand:hover{text-decoration:none}.brand img{width:46px;margin-left:-5px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:750;font-size:21px;margin-right:auto}.brand:hover{text-decoration:none}.brand img{width:46px;flex:none;margin-left:-5px}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:10px 30px;background:var(--ink);color:#fff;font-weight:650;font-size:20px;text-decoration:none;border-radius:4px;white-space:nowrap}
 .go svg{width:1.15em;height:1.15em;margin-right:.55em;fill:none;stroke:var(--gold);stroke-width:3;flex:none}
 .go:hover{background:#3a3222}.go:not([href]){background:#6b6250;cursor:default}
 .big{min-height:84px;padding:12px 38px;font-size:29px;font-weight:750;font-stretch:92%;border-radius:8px}
+.give{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.give svg{fill:var(--ink);stroke:none;margin-right:.4em}.give:hover{background:var(--ink);color:#fff}.give:hover svg{fill:var(--gold)}
 .allow{min-height:46px;padding:8px 20px;font-size:17px;margin-top:14px}
-.or{margin-top:18px}.cmd{display:flex;margin-top:8px;background:var(--ink);color:#efe8d6;border-radius:4px;overflow:hidden}.cmd code{flex:1;padding:13px 16px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.cmd button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 18px;font-weight:650;font-size:16px;color:var(--ink);background:var(--gold);min-width:88px;text-align:center}.cmd button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
-.bar{position:sticky;top:0;z-index:5}.bar .go{min-height:42px;padding:6px 18px;font-size:17px}.bar:not(.on) .go{display:none}
+.or{margin-top:22px}.split .or b{font-size:19px;color:var(--ink)}.after{margin-top:8px;font-size:16px}.cmd{display:flex;margin-top:8px;background:var(--ink);color:#efe8d6;border-radius:4px;overflow:hidden}.cmd code{flex:1;padding:13px 16px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.cmd button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 18px;font-weight:650;font-size:16px;color:var(--ink);background:var(--gold);min-width:88px;text-align:center}.cmd button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
+.bar{position:sticky;top:0;z-index:5}.bar .go{min-height:42px;padding:6px 18px;font-size:17px}.bar:not(.on) .go:not(.give){display:none}
 .bar.on{border-bottom:2px solid var(--ink)}
 .head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-block:clamp(14px,1.8vw,26px) clamp(20px,2.4vw,34px)}
 .head h1{flex:1 1 560px}.head small{display:block;font-size:15px;margin-top:8px}
@@ -66,17 +67,18 @@ dt{font-weight:700;font-size:21px;border-top:2px solid var(--ink);padding-top:14
 .split li{counter-increment:n;border-top:2px solid var(--ink);padding:14px 0 26px 58px;position:relative}.split li::before{content:counter(n);position:absolute;left:0;top:6px;font-weight:750;font-size:38px;font-stretch:80%}.split li b{font-size:21px}
 details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:650;font-size:20px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-weight:400;font-size:28px;line-height:1}details[open] summary::after{content:"–"}details p{padding-bottom:20px}
 .end{margin-top:clamp(64px,8vw,120px);padding-block:clamp(48px,6vw,84px) 26px}.end .w>div{display:flex;flex-wrap:wrap;gap:28px 60px;align-items:center;justify-content:space-between}.end h2{flex:1 1 520px}
-.end p{margin-top:16px}footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;margin-top:clamp(48px,6vw,84px)}footer span{margin-right:auto}
+.end .w>.thanks{justify-content:flex-start;gap:14px 24px;margin-top:36px;padding-top:24px;border-top:2px solid var(--ink)}.thanks p{font-size:20px}footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;margin-top:clamp(48px,6vw,84px)}footer span{margin-right:auto}
 [hidden]{display:none!important}
+@media(max-width:1000px){nav a:not(.brand):not(.go){display:none}}
 @media(max-width:900px){.show{display:block}.show button{width:100%;cursor:default;padding:12px 0 10px}.show button,.show button:hover,.show button[aria-pressed=true]{background:none;color:inherit}.see,.show button[aria-pressed=true]+.see{display:block;position:static;width:auto;margin-bottom:22px}.see .term{font-size:14px;padding:18px;white-space:pre-wrap}.strip,.split{grid-template-columns:1fr}}
-@media(max-width:640px){body{font-size:17px}.cmd{flex-direction:column}.cmd button{padding:12px}nav{gap:18px}nav a:not(.brand):not(.keep):not(.go){display:none}.bar.on .keep{display:none}.head>div,.big{width:100%}
+@media(max-width:640px){body{font-size:17px}.cmd{flex-direction:column}.cmd button{padding:12px}nav{gap:10px}.bar.on .brand{font-size:0}.head>div,.big{width:100%}
 table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-top:2px solid var(--ink);padding-bottom:16px}tbody tr>*{border:0!important}tbody th{font-size:19px;padding:12px 0 8px}td{display:grid;grid-template-columns:130px 1fr;width:auto;gap:10px;padding:7px 10px}td::before{content:attr(data-n);color:var(--ink);font-weight:500}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div class="gold bar"><div class="w">
-  <nav><a class="brand" href="#"><img src="logo.svg" alt="">Sessionkeep</a><a href="#features">Features</a><a class="keep" href="#compare">Compare</a><a href="#install">Setup</a><a href="#questions">Questions</a><a data-donate hidden>Donate</a><a class="go" data-download><span>Install</span></a></nav>
+  <nav><a class="brand" href="#"><img src="logo.svg" alt="">Sessionkeep</a><a href="#features">Features</a><a class="keep" href="#compare">Compare</a><a href="#install">Setup</a><a href="#questions">Questions</a><a class="go give" data-donate hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5A4.8 4.8 0 0 1 21 8.8C21 15 12 20.5 12 20.5z"/></svg>Donate</a><a class="go" data-download><span>Install</span></a></nav>
 </div></div>
 <div class="gold"><div class="w">
   <header class="head">
@@ -151,7 +153,7 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
     <li><b>Pick your Mac</b><p>You need macOS 13 or later. Choose <a data-arm>M1 or newer</a> or <a data-intel>Intel</a>. Not sure? Apple menu → About This Mac shows your chip.</p></li>
     <li><b>Drag it to Applications</b><p>Open the downloaded file and drag Sessionkeep across.</p></li>
     <!-- Remove the next step once the app is signed with an Apple Developer ID. -->
-    <li><b>Allow it once</b><p>Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Click Done, then go to System Settings → Privacy &amp; Security, scroll down and choose Open Anyway.</p><a class="go allow" data-allow hidden href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Open Privacy &amp; Security</a><p class="or">Or simply paste this in Terminal. It tells macOS that you trust this one app, then opens it.</p><div class="cmd"><code>xattr -dr com.apple.quarantine /Applications/Sessionkeep.app &amp;&amp; open /Applications/Sessionkeep.app</code><button type="button">Copy</button></div></li>
+    <li><b>Allow it once</b><p>Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Click Done, then go to System Settings → Privacy &amp; Security, scroll down and choose Open Anyway.</p><a class="go allow" data-allow hidden href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Open Privacy &amp; Security</a><p class="or"><b>Or simply paste this in Terminal:</b></p><div class="cmd"><code>xattr -dr com.apple.quarantine /Applications/Sessionkeep.app &amp;&amp; open /Applications/Sessionkeep.app</code><button type="button">Copy</button></div><p class="after">It tells macOS that you trust this one app, then opens it.</p></li>
     <li><b>Start protecting</b><p>One click saves the sessions you already have. After that it's automatic.</p></li>
   </ol>
 </section>
@@ -172,7 +174,7 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
 
 <div class="gold end"><div class="w">
   <div><h2>Save today's sessions while they're still there</h2><a class="go big" data-download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-5.5 6 6 6-6M4 21h16"/></svg><span>Install for Mac</span></a></div>
-  <p data-donate hidden>If it saves you an afternoon, <a>you can support it with a donation</a>.</p>
+  <div class="thanks" data-donate hidden><p>Sessionkeep is free. If it saves you an afternoon, you can support it.</p><a class="go give"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5A4.8 4.8 0 0 1 21 8.8C21 15 12 20.5 12 20.5z"/></svg>Donate</a></div>
   <footer><span>Independent. Not affiliated with Anthropic or the other apps named here.</span><a data-notes hidden>Release notes</a><a data-code hidden>GitHub</a></footer>
 </div></div>
 
