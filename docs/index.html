@@ -31,6 +31,7 @@ nav a{text-decoration:none}nav a:not(.go){padding-block:8px}nav a:not(.go):hover
 .go svg{width:1.15em;height:1.15em;margin-right:.55em;fill:none;stroke:var(--gold);stroke-width:3;flex:none}
 .go:hover{background:#3a3222}.go:not([href]){background:#6b6250;cursor:default}
 .big{min-height:84px;padding:12px 38px;font-size:29px;font-weight:750;font-stretch:92%;border-radius:8px}
+.allow{min-height:46px;padding:8px 20px;font-size:17px;margin-top:14px}
 .bar{position:sticky;top:0;z-index:5}.bar .go{min-height:42px;padding:6px 18px;font-size:17px}.bar:not(.on) .go{display:none}
 .bar.on{border-bottom:2px solid var(--ink)}
 .head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-block:clamp(14px,1.8vw,26px) clamp(20px,2.4vw,34px)}
@@ -149,7 +150,7 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
     <li><b>Pick your Mac</b><p>You need macOS 13 or later. Choose <a data-arm>M1 or newer</a> or <a data-intel>Intel</a>. Not sure? Apple menu → About This Mac shows your chip.</p></li>
     <li><b>Drag it to Applications</b><p>Open the downloaded file and drag Sessionkeep across.</p></li>
     <!-- Remove the next step once the app is signed with an Apple Developer ID. -->
-    <li><b>Allow it once</b><p>macOS will say it can't check the app, because it isn't signed with Apple yet. Go to System Settings → Privacy &amp; Security and choose Open Anyway.</p></li>
+    <li><b>Allow it once</b><p>Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Click Done, then go to System Settings → Privacy &amp; Security, scroll down and choose Open Anyway.</p><a class="go allow" data-allow hidden href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security">Open Privacy &amp; Security</a></li>
     <li><b>Start protecting</b><p>One click saves the sessions you already have. After that it's automatic.</p></li>
   </ol>
 </section>
@@ -200,6 +201,12 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
     show('code', `https://github.com/${repo}`);
   } else all('download').forEach((e) => { e.querySelector('span').textContent = 'Coming soon'; });
   if (donate) show('donate', donate);
+
+  // This link only works on a Mac.
+  if (/^Mac/.test(navigator.platform) && !navigator.maxTouchPoints) all('allow')[0].hidden = false;
+  // The download starts in the background, so show what to do next.
+  all('download').forEach((e) => e.addEventListener('click', () => { if (e.href) setTimeout(() => document.querySelector('#install').scrollIntoView(), 400); }));
+  all('other')[0].addEventListener('click', () => setTimeout(() => document.querySelector('#install').scrollIntoView(), 400));
 
   // The small button in the top bar appears once the big one has scrolled away.
   new IntersectionObserver(([big]) => document.querySelector('.bar').classList.toggle('on', !big.isIntersecting)).observe(document.querySelector('.head .big'));
