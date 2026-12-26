@@ -79,7 +79,7 @@ You need macOS 13 or later.
 2. Open the file and drag Sessionkeep to Applications.
 3. Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Click **Done**, go to **System Settings → Privacy & Security**, scroll down to **Security** and choose **Open Anyway**.
 
-   Or paste this into Terminal. It tells macOS that you trust this one app, then opens it:
+   Or simply paste this in Terminal. It tells macOS that you trust this one app, then opens it:
 
    ```sh
    xattr -dr com.apple.quarantine /Applications/Sessionkeep.app && open /Applications/Sessionkeep.app

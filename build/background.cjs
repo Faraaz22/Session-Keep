@@ -8,15 +8,19 @@ const { pathToFileURL } = require('node:url');
 
 const page = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;src:url(${pathToFileURL(join(__dirname, '../docs/archivo.woff2'))});font-weight:100 900;font-stretch:62% 125%}
-*{box-sizing:border-box;margin:0}body{width:640px;height:600px;background:#ffc53d;color:#17130a;font:15px/1.4 Archivo;position:relative;overflow:hidden}
-div{position:absolute;left:36px}b{display:block;font-size:21px;font-weight:750;font-stretch:90%;letter-spacing:-.01em;line-height:1.2;margin-bottom:3px}
-i{position:absolute;left:0;top:-5px;font:750 30px/1 Archivo;font-stretch:80%}p{padding-left:32px}hr{position:absolute;left:36px;right:36px;border:0;border-top:2px solid #17130a}
-svg{position:absolute;left:286px;top:118px;width:68px;height:44px;fill:none;stroke:#17130a;stroke-width:5}</style>
-<div style="top:28px"><i>1</i><p><b>Drag Sessionkeep to Applications</b></p></div>
-<svg viewBox="0 0 68 44"><path d="M2 22h60M44 4l18 18-18 18"/></svg>
-<hr style="top:236px"><div style="top:254px;right:36px"><i>2</i><p><b>Open it from Applications, then click Done</b>macOS shows a warning, because the app isn't signed with Apple yet.</p></div>
-<hr style="top:322px"><div style="top:340px;right:36px"><i>3</i><p><b>Allow it once</b>Go to System Settings → Privacy &amp; Security, scroll down to Security, and click Open Anyway.</p></div>
-<hr style="top:426px"><div style="top:454px;width:430px"><p><b>Prefer Terminal?</b>Open this file and copy the command. It replaces step 3.</p></div>`;
+*{box-sizing:border-box;margin:0}body{width:640px;height:600px;background:#fff;color:#1d1d1f;font:14px/1.45 Archivo;position:relative;overflow:hidden}
+div{position:absolute;left:36px;right:36px;padding-left:36px;color:#5c5c61}b{display:block;font-size:17px;font-weight:650;line-height:24px;margin-bottom:2px;color:#1d1d1f}
+i{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#1d1d1f;color:#fff;font:650 13px/24px Archivo;text-align:center}
+section{position:absolute;left:0;right:0;top:0;height:232px;background:#f4f4f5;border-bottom:1px solid #e2e2e5}
+code{display:block;width:400px;margin-top:8px;padding:11px 13px;border-radius:7px;background:#1d1d1f;color:#f4f4f5;font:12px/1.55 Menlo;white-space:pre}
+svg{position:absolute;left:296px;top:122px;width:48px;height:36px;fill:none;stroke:#9a9aa0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}</style>
+<section></section><div style="top:24px"><i>1</i><b>Drag Sessionkeep to Applications</b></div>
+<svg viewBox="0 0 48 36"><path d="M3 18h40M30 5l13 13-13 13"/></svg>
+<div style="top:254px"><i>2</i><b>Open it from Applications, then click Done</b>macOS shows a warning, because the app isn't signed with Apple yet.</div>
+<div style="top:324px"><i>3</i><b>Allow it once</b>Go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway.</div>
+<div style="top:398px"><b style="font-size:14px">Or simply paste this in Terminal:</b><code>xattr -dr com.apple.quarantine \\
+  /Applications/Sessionkeep.app &amp;&amp;
+  open /Applications/Sessionkeep.app</code><p style="margin-top:8px">To copy it, open the file on the right.</p></div>`;
 
 app.whenReady().then(async () => {
   app.dock?.hide();
