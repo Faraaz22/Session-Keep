@@ -1,5 +1,9 @@
 # What's new
 
+## 0.4.7 (2026-12-26)
+
+- The installer shows how to open the app the first time
+
 ## 0.4.6 (2026-12-26)
 
 - Works on Intel Macs too, with its own installer

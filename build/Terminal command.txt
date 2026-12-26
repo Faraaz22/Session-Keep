@@ -1,0 +1,10 @@
+How to allow Sessionkeep with Terminal
+
+1. Drag Sessionkeep to Applications first.
+2. Open Terminal, paste this line and press Return:
+
+xattr -dr com.apple.quarantine /Applications/Sessionkeep.app && open /Applications/Sessionkeep.app
+
+It tells macOS that you trust this one app, then opens it. It changes nothing else.
+Only do this if you downloaded Sessionkeep from:
+https://faraaz22.github.io/Session-Keep/

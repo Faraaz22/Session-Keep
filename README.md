@@ -77,7 +77,13 @@ You need macOS 13 or later.
 
 1. Download the version for your Mac: [M1 or newer](https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep.dmg) or [Intel](https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep-Intel.dmg). Not sure? **Apple menu → About This Mac** shows your chip.
 2. Open the file and drag Sessionkeep to Applications.
-3. Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Go to **System Settings → Privacy & Security** and choose **Open Anyway**. You only do this once.
+3. Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Click **Done**, go to **System Settings → Privacy & Security**, scroll down to **Security** and choose **Open Anyway**.
+
+   Or paste this into Terminal. It tells macOS that you trust this one app, then opens it:
+
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/Sessionkeep.app && open /Applications/Sessionkeep.app
+   ```
 4. Click once to save the sessions you already have. After that, it's automatic.
 
 Sessionkeep can't recover sessions that were deleted before you installed it.
