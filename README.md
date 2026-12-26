@@ -4,7 +4,8 @@
 <p align="center">
   <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep.dmg"><b>Install for Mac (M1 or newer)</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep-Intel.dmg"><b>Install for Intel Macs</b></a> &nbsp;·&nbsp;
-  <a href="https://faraaz22.github.io/Session-Keep/">Website</a>
+  <a href="https://faraaz22.github.io/Session-Keep/">Website</a> &nbsp;·&nbsp;
+  <a href="https://github.com/sponsors/Faraaz22?frequency=one-time">Donate</a>
 </p>
 
 ![Searching for "login" in Sessionkeep finds matching sessions in different projects](docs/find.png)
