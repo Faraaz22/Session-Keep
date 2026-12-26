@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessionkeep: keep every Claude Code session</title>
+<meta name="description" content="A free, private Mac app that saves your Claude Code sessions before they're deleted, and lets you search and restore them.">
+<meta property="og:title" content="Sessionkeep">
+<meta property="og:description" content="Keep every Claude Code session. Free, private and on your Mac.">
+<link rel="icon" href="logo.svg">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--gold:#ffc53d;--ink:#17130a;--soft:#5b5443;--rule:#17130a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:750;font-stretch:88%;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(40px,4.35vw,60px);line-height:.98;letter-spacing:-.03em}
+h2{font-size:clamp(34px,4.2vw,56px);line-height:1}
+h3{font-size:clamp(24px,2.2vw,30px);line-height:1.1;margin-bottom:10px}
+p{margin:0;max-width:58ch}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+img{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:max(4vw,20px)}
+.gold{background:var(--gold)}
+nav{display:flex;align-items:center;gap:28px;padding-block:10px;font-size:17px}
+nav a{text-decoration:none;padding-block:8px}nav a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:6px;font-weight:750;font-size:21px;margin-right:auto}.brand:hover{text-decoration:none}.brand img{width:46px;margin-left:-5px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:10px 30px;background:var(--ink);color:#fff;font-weight:650;font-size:20px;text-decoration:none;border-radius:4px;white-space:nowrap}
+.go:hover{background:#3a3222}.go:not([href]){background:#6b6250;cursor:default}
+.head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-block:clamp(14px,1.8vw,26px) clamp(20px,2.4vw,34px)}
+.head h1{flex:1 1 560px}.head small{display:block;font-size:15px;margin-top:8px}
+.show{list-style:none;margin:0;padding:0 0 clamp(28px,3vw,44px);position:relative;display:grid;grid-template-columns:minmax(300px,4fr) 8fr;grid-template-rows:repeat(6,1fr);column-gap:clamp(20px,2.4vw,36px)}
+.show li{grid-column:1;border-top:2px solid var(--ink);display:grid}.show li:last-child{border-bottom:2px solid var(--ink)}
+.show button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;display:flex;flex-direction:column;justify-content:center}
+.show button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
+.show b{font-size:21px;font-weight:750;font-stretch:90%;line-height:1.15}.show span{font-size:16px;line-height:1.35;margin-top:2px}
+.show button:hover{background:#17130a14}.show button[aria-pressed=true]{background:var(--ink);color:#fff}
+.see{display:none;position:absolute;top:0;right:0;bottom:clamp(28px,3vw,44px);width:calc((100% - clamp(20px,2.4vw,36px))*8/12);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.show button[aria-pressed=true]+.see{display:block}.see img{width:100%;height:100%;object-fit:cover;object-position:top left}
+.see .term{height:100%;border:0;border-radius:0;font-size:18px;padding:32px 36px}
+.strip{display:grid;grid-template-columns:4fr 8fr;gap:20px clamp(20px,4vw,64px);align-items:center;padding-top:clamp(36px,4vw,56px)}.strip p{font-size:20px;line-height:1.4}
+.time{display:grid;grid-template-columns:100px 1fr;gap:8px 18px;align-items:end;font-size:16px}
+.time svg{display:block;width:100%;height:34px;border-bottom:2px solid var(--ink)}
+.kept{fill:var(--ink)}.gone{fill:none;stroke:#17130a;stroke-opacity:.38;stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.axis{grid-column:2;display:grid;grid-template-columns:2fr 1fr;font-size:14px;color:var(--soft)}.axis span+span{border-left:2px solid var(--ink);padding-left:8px}
+section{padding-top:clamp(64px,8vw,120px)}
+.split p{color:var(--soft)}
+.term{margin:0;background:var(--ink);color:#efe8d6;padding:22px 26px;font:15.5px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;border-color:var(--ink)}.term b{color:var(--gold);font-weight:600}.term i{font-style:normal;color:#8fd19e}
+.lede{margin-top:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin-top:32px;font-size:17px}
+th,td{text-align:left;padding:13px 16px;border-top:1px solid #cfc8b6;vertical-align:top;width:19%}
+tbody th{padding-left:0;font-weight:650;width:26%}thead th,thead td{border:0;font-size:19px;font-weight:750;padding-block:14px}tbody tr:first-child>*{border-top:2px solid var(--ink)}
+td{color:var(--soft)}.us{background:var(--gold);color:var(--ink);font-weight:700;border-color:#d99f1c}tbody tr:first-child .us{border-color:var(--ink)}
+.small{font-size:15px;margin-top:16px;max-width:78ch;color:var(--soft)}
+.split{display:grid;grid-template-columns:4fr 7fr;gap:28px clamp(20px,4vw,64px)}
+dl,.split ol{margin:0;padding:0;list-style:none;counter-reset:n}
+dt{font-weight:700;font-size:21px;border-top:2px solid var(--ink);padding-top:14px}dd{margin:4px 0 26px;color:var(--soft);max-width:60ch}
+.split li{counter-increment:n;border-top:2px solid var(--ink);padding:14px 0 26px 58px;position:relative}.split li::before{content:counter(n);position:absolute;left:0;top:6px;font-weight:750;font-size:38px;font-stretch:80%}.split li b{font-size:21px}
+details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:650;font-size:20px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-weight:400;font-size:28px;line-height:1}details[open] summary::after{content:"–"}details p{padding-bottom:20px}
+.end{margin-top:clamp(64px,8vw,120px);padding-block:clamp(48px,6vw,84px) 26px}.end .w>div{display:flex;flex-wrap:wrap;gap:28px 60px;align-items:center;justify-content:space-between}.end h2{flex:1 1 520px}
+.end p{margin-top:16px}footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;margin-top:clamp(48px,6vw,84px)}footer span{margin-right:auto}
+[hidden]{display:none!important}
+@media(max-width:900px){.show{display:block}.show button{width:100%;cursor:default;padding:12px 0 10px}.show button,.show button:hover,.show button[aria-pressed=true]{background:none;color:inherit}.see,.show button[aria-pressed=true]+.see{display:block;position:static;width:auto;margin-bottom:22px}.see .term{font-size:14px;padding:18px;white-space:pre-wrap}.strip,.split{grid-template-columns:1fr}}
+@media(max-width:640px){body{font-size:17px}nav{gap:18px}nav a:not(.brand):not(.keep){display:none}
+table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-top:2px solid var(--ink);padding-bottom:16px}tbody tr>*{border:0!important}tbody th{font-size:19px;padding:12px 0 8px}td{display:grid;grid-template-columns:130px 1fr;width:auto;gap:10px;padding:7px 10px}td::before{content:attr(data-n);color:var(--ink);font-weight:500}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="gold"><div class="w">
+  <nav><a class="brand" href="#"><img src="logo.svg" alt="">Sessionkeep</a><a href="#features">Features</a><a class="keep" href="#compare">Compare</a><a href="#install">Install</a><a href="#questions">Questions</a><a data-donate hidden>Donate</a></nav>
+  <header class="head">
+    <h1>Keep every Claude Code session</h1>
+    <div><a class="go" data-download><span>Install for Mac</span></a><small>Free. 90 MB, M1 or newer, macOS 13 or later</small></div>
+  </header>
+  <ul class="show" id="features">
+<li id="find"><button type="button" aria-pressed="true"><b>Find any old session</b><span>Search every project by words or file name.</span></button>
+<div class="see"><img src="find.png" width="1476" height="1072" alt="Searching for login finds matching sessions in different projects"></div></li>
+<li id="restore"><button type="button" aria-pressed="false"><b>Bring back deleted sessions</b><span>Restore puts the exact files back.</span></button>
+<div class="see"><img src="restore.png" width="1476" height="1072" alt="A deleted session marked Only in Sessionkeep, with a Restore to Claude Code button"></div></li>
+<li id="ask"><button type="button" aria-pressed="false"><b>Ask Claude about old work</b><span>Through a built-in MCP server.</span></button>
+<div class="see"><pre class="term"><b>&gt; How did we fix the login timeout last month?</b>
+
+<i>⏺</i> sessionkeep - search_history (MCP)
+<i>⏺</i> sessionkeep - read_session (MCP)
+
+<i>⏺</i> We fixed it on 18 December, in bookshop.
+  The session lifetime was read in seconds, so
+  logins ended after five minutes. The change
+  is in src/auth/session.ts.</pre></div></li>
+<li id="changes"><button type="button" aria-pressed="false"><b>See what Claude changed</b><span>Every edited file and command, in lists.</span></button>
+<div class="see"><img src="changes.png" width="1476" height="1072" alt="A changed file with removed lines in red and added lines in green"></div></li>
+<li id="files"><button type="button" aria-pressed="false"><b>Keep images and PDFs</b><span>Next to the message they belong to.</span></button>
+<div class="see"><img src="files.png" width="1476" height="1072" alt="A question with an attached PDF"></div></li>
+<li id="secrets"><button type="button" aria-pressed="false"><b>Clean up secrets</b><span>Find leaked keys and remove them.</span></button>
+<div class="see"><img src="secrets.png" width="1476" height="1072" alt="A likely secret found in a session, with its value hidden"></div></li>
+  </ul>
+</div></div>
+
+<main>
+<section class="w strip">
+  <p><b>Claude Code deletes sessions after 30 days by default.</b> Sessionkeep saves them on your Mac, encrypted.</p>
+  <div class="time">
+    <span>Claude Code</span><svg viewBox="0 0 900 62" preserveAspectRatio="none" role="img" aria-label="Claude Code has only the last 30 days"><path class="gone" d="M2 60v-36h7v36zM12 60v-44h7v44zM22 60v-36h7v36zM32 60v-36h7v36zM42 60v-44h7v44zM52 60v-12h7v12zM72 60v-44h7v44zM82 60v-36h7v36zM92 60v-58h7v58zM102 60v-44h7v44zM112 60v-20h7v20zM142 60v-14h7v14zM152 60v-44h7v44zM162 60v-58h7v58zM172 60v-58h7v58zM182 60v-14h7v14zM212 60v-36h7v36zM222 60v-58h7v58zM232 60v-58h7v58zM242 60v-44h7v44zM252 60v-58h7v58zM282 60v-44h7v44zM292 60v-14h7v14zM302 60v-14h7v14zM312 60v-14h7v14zM322 60v-20h7v20zM332 60v-26h7v26zM352 60v-36h7v36zM362 60v-28h7v28zM372 60v-36h7v36zM382 60v-44h7v44zM392 60v-20h7v20zM412 60v-22h7v22zM422 60v-14h7v14zM432 60v-58h7v58zM442 60v-14h7v14zM452 60v-36h7v36zM462 60v-58h7v58zM482 60v-8h7v8zM492 60v-58h7v58zM502 60v-28h7v28zM512 60v-28h7v28zM522 60v-20h7v20zM532 60v-44h7v44zM562 60v-14h7v14zM572 60v-36h7v36zM582 60v-14h7v14zM592 60v-28h7v28z"/><path class="kept" d="M602 60v-36h7v36zM632 60v-58h7v58zM642 60v-14h7v14zM652 60v-20h7v20zM662 60v-20h7v20zM672 60v-14h7v14zM692 60v-22h7v22zM702 60v-36h7v36zM712 60v-14h7v14zM722 60v-44h7v44zM732 60v-58h7v58zM742 60v-20h7v20zM752 60v-17h7v17zM772 60v-28h7v28zM782 60v-28h7v28zM792 60v-14h7v14zM802 60v-36h7v36zM812 60v-14h7v14zM832 60v-8h7v8zM842 60v-14h7v14zM852 60v-36h7v36zM862 60v-36h7v36zM872 60v-20h7v20zM882 60v-58h7v58z"/></svg>
+    <span>Sessionkeep</span><svg viewBox="0 0 900 62" preserveAspectRatio="none" role="img" aria-label="Sessionkeep has all 90 days"><path class="kept" d="M2 60v-36h7v36zM12 60v-44h7v44zM22 60v-36h7v36zM32 60v-36h7v36zM42 60v-44h7v44zM52 60v-12h7v12zM72 60v-44h7v44zM82 60v-36h7v36zM92 60v-58h7v58zM102 60v-44h7v44zM112 60v-20h7v20zM142 60v-14h7v14zM152 60v-44h7v44zM162 60v-58h7v58zM172 60v-58h7v58zM182 60v-14h7v14zM212 60v-36h7v36zM222 60v-58h7v58zM232 60v-58h7v58zM242 60v-44h7v44zM252 60v-58h7v58zM282 60v-44h7v44zM292 60v-14h7v14zM302 60v-14h7v14zM312 60v-14h7v14zM322 60v-20h7v20zM332 60v-26h7v26zM352 60v-36h7v36zM362 60v-28h7v28zM372 60v-36h7v36zM382 60v-44h7v44zM392 60v-20h7v20zM412 60v-22h7v22zM422 60v-14h7v14zM432 60v-58h7v58zM442 60v-14h7v14zM452 60v-36h7v36zM462 60v-58h7v58zM482 60v-8h7v8zM492 60v-58h7v58zM502 60v-28h7v28zM512 60v-28h7v28zM522 60v-20h7v20zM532 60v-44h7v44zM562 60v-14h7v14zM572 60v-36h7v36zM582 60v-14h7v14zM592 60v-28h7v28zM602 60v-36h7v36zM632 60v-58h7v58zM642 60v-14h7v14zM652 60v-20h7v20zM662 60v-20h7v20zM672 60v-14h7v14zM692 60v-22h7v22zM702 60v-36h7v36zM712 60v-14h7v14zM722 60v-44h7v44zM732 60v-58h7v58zM742 60v-20h7v20zM752 60v-17h7v17zM772 60v-28h7v28zM782 60v-28h7v28zM792 60v-14h7v14zM802 60v-36h7v36zM812 60v-14h7v14zM832 60v-8h7v8zM842 60v-14h7v14zM852 60v-36h7v36zM862 60v-36h7v36zM872 60v-20h7v20zM882 60v-58h7v58z"/></svg>
+    <div class="axis"><span>90 days ago (example)</span><span>Last 30 days</span></div>
+  </div>
+</section>
+
+<section class="w" id="compare">
+  <h2>All free here</h2>
+  <p class="lede">Next to other apps that keep your Claude Code history.</p>
+  <table>
+<thead><tr><td></td><th scope="col" class="us">Sessionkeep</th><th scope="col"><a href="https://recallnor.com/">Recallnor</a></th><th scope="col"><a href="https://contextify.sh/">Contextify</a></th><th scope="col"><a href="https://github.com/jazzyalex/agent-sessions">Agent Sessions</a></th></tr></thead>
+<tbody>
+<tr><th scope="row">Search all sessions, however old</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="">Pro (last 30 days free)</td><td data-n="Contextify" class="">Yes</td><td data-n="Agent Sessions" class="">Yes</td></tr>
+<tr><th scope="row">Keep sessions Claude Code deletes</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="">Free</td><td data-n="Contextify" class="">Yes</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Restore a deleted session</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="">Pro</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Claude Code can search your history</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="">Pro</td><td data-n="Contextify" class="">Yes</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Encrypted archive</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Find and remove secrets</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Older versions of memory files</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
+<tr><th scope="row">Runs on</th><td data-n="Sessionkeep" class="us">Apple silicon Macs</td><td data-n="Recallnor" class="">Apple silicon and Intel Macs</td><td data-n="Contextify" class="">Mac, Windows, Linux</td><td data-n="Agent Sessions" class="">Mac</td></tr>
+<tr><th scope="row">Price</th><td data-n="Sessionkeep" class="us"><b>Free</b></td><td data-n="Recallnor" class="">Free with limits. Pro is $19 once, $29 from February 2027</td><td data-n="Contextify" class="">Free for personal use, $8 a month per person for work</td><td data-n="Agent Sessions" class="">Open source</td></tr>
+</tbody></table>
+  <p class="small">Checked in December 2026 on each app's own website or project page. "Not stated" means we didn't find it there, so the app may still have it.</p>
+</section>
+
+<section class="w split" id="privacy">
+  <h2>It stays on your Mac</h2>
+  <dl>
+    <dt>Encrypted</dt><dd>The archive and its search index are encrypted. The key is kept in your Mac's Keychain.</dd>
+    <dt>Nothing uploaded</dt><dd>There is no account and no tracking. Once a day the app asks GitHub for the latest version number, and sends nothing about you.</dd>
+    <dt>You decide what Claude sees</dt><dd>Connecting Claude is optional. What it reads goes to Anthropic like the rest of your conversation, with likely passwords hidden first.</dd>
+  </dl>
+</section>
+
+<section class="w split" id="install">
+  <h2>Installing it</h2>
+  <ol>
+    <li><b>Drag it to Applications</b><p>Open the downloaded file and drag Sessionkeep across.</p></li>
+    <!-- Remove the next step once the app is signed with an Apple Developer ID. -->
+    <li><b>Allow it once</b><p>macOS will say it can't check the app, because it isn't signed with Apple yet. Go to System Settings → Privacy &amp; Security and choose Open Anyway.</p></li>
+    <li><b>Start protecting</b><p>One click saves the sessions you already have. After that it's automatic.</p></li>
+  </ol>
+</section>
+
+<section class="w split" id="questions">
+  <h2>Questions</h2>
+  <div>
+<details><summary>Is it really free?</summary><p>Yes, all of it, including search, restore, export and secret cleanup. If it helps you, you can support it with a donation. Donating unlocks nothing, because nothing is locked.</p></details>
+<details><summary>Can it bring back sessions that are already gone?</summary><p>No. It can only save sessions that are still on your Mac when you install it.</p></details>
+<details><summary>Does it change Claude Code's files?</summary><p>No, it only reads them. It writes to Claude's folder only when you ask it to restore a session. If you choose to connect Claude, Claude Code adds Sessionkeep to its own settings.</p></details>
+<details><summary>How much space does it use?</summary><p>Less than the original files. Everything is compressed, and repeated images and PDFs are stored once.</p></details>
+<details><summary>Can I take my history elsewhere?</summary><p>Yes. Export everything at any time, in Claude Code's original format.</p></details>
+<details><summary>What if I get a new Mac?</summary><p>Copy the archive folder across and unlock it with your recovery key, which you can create in Settings. Without that key, a copied archive can't be opened.</p></details>
+<details><summary>Does it work on Windows, Linux or Intel Macs?</summary><p>Not yet.</p></details>
+  </div>
+</section>
+</main>
+
+<div class="gold end"><div class="w">
+  <div><h2>Save today's sessions while they're still there</h2><a class="go" data-download><span>Install for Mac</span></a></div>
+  <p data-donate hidden>If it saves you an afternoon, <a>you can support it with a donation</a>.</p>
+  <footer><span>Independent. Not affiliated with Anthropic or the other apps named here.</span><a data-notes hidden>Release notes</a><a data-code hidden>GitHub</a></footer>
+</div></div>
+
+<script>
+{
+  const buttons = [...document.querySelectorAll('.show button')];
+  const pick = (b) => buttons.forEach((x) => x.setAttribute('aria-pressed', x === b));
+  buttons.forEach((b) => b.addEventListener('click', () => pick(b)));
+
+  let repo = 'Faraaz22/Session-Keep'; // 'owner/name'. Can stay empty while this page is served from that repository's own github.io address.
+  const donate = 'https://github.com/sponsors/Faraaz22?frequency=one-time'; // the full address of your donation page
+
+  const { hostname, pathname } = location, folder = pathname.split('/')[1];
+  if (!repo && hostname.endsWith('.github.io') && folder && !folder.includes('.')) repo = `${hostname.split('.')[0]}/${folder}`;
+  const all = (name) => document.querySelectorAll(`[data-${name}]`);
+  const show = (name, href) => all(name).forEach((e) => { e.hidden = false; (e.querySelector('a') ?? e).href = href; });
+  if (repo) {
+    show('download', `https://github.com/${repo}/releases/latest/download/Sessionkeep.dmg`);
+    show('notes', `https://github.com/${repo}/releases`);
+    show('code', `https://github.com/${repo}`);
+  } else all('download').forEach((e) => { e.querySelector('span').textContent = 'Coming soon'; });
+  if (donate) show('donate', donate);
+}
+</script>
+</body>
+</html>

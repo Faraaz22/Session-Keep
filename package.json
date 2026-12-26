@@ -1,0 +1,79 @@
+{
+  "name": "sessionkeep",
+  "version": "0.4.5",
+  "updateRepo": "Faraaz22/Session-Keep",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "sessionkeep": "src/cli.ts"
+  },
+  "scripts": {
+    "app": "npm run build && electron .",
+    "build": "node build/build.ts",
+    "package": "npm run build && electron-builder --mac dmg && node build/shrink.ts",
+    "sessionkeep": "node src/cli.ts",
+    "test": "npm run build && node --test test/*.test.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "better-sqlite3-multiple-ciphers": "^13.2.0"
+  },
+  "devDependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "description": "A private archive for your Claude Code history",
+  "main": "dist/main.cjs",
+  "build": {
+    "appId": "app.sessionkeep.desktop",
+    "productName": "Sessionkeep",
+    "files": [
+      "dist/**",
+      "package.json",
+      "!node_modules/better-sqlite3-multiple-ciphers/{deps,src}",
+      "!node_modules/better-sqlite3-multiple-ciphers/prebuilds/{win32,linux,linuxmusl}-*",
+      "!node_modules/better-sqlite3-multiple-ciphers/prebuilds/darwin-x64.node"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": "dmg",
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "electronLanguages": [
+      "en"
+    ],
+    "dmg": {
+      "artifactName": "Sessionkeep-${version}-${arch}.dmg",
+      "title": "Sessionkeep"
+    }
+  }
+}
