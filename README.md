@@ -16,7 +16,7 @@ Claude Code deletes your sessions after 30 days by default. Sessionkeep saves th
 
 At work I had a lot of Claude Code tabs running at once, and it was hard to keep track of them. I kept going from tab to tab just to see what each one had changed. And when I went back to an old session, Claude Code had already deleted it.
 
-So I built one place for all of it. I can open any session, even a deleted one, and see what I asked, which files Claude changed and which commands it ran.
+So I built one place for all of it, as a solo developer. I can open any session, even a deleted one, and see what I asked, which files Claude changed and which commands it ran.
 
 It also lets sessions build on each other. Through MCP, a new session can look up an older one, so I don't have to explain the same thing twice.
 
