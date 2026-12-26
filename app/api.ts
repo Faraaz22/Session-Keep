@@ -1,7 +1,7 @@
 import type { Kind } from '../src/archive.ts';
 import type { Secret } from '../src/archive.ts';
 import type { Hit, Row } from '../src/search-index.ts';
-import type { Block, Message } from '../src/parse.ts';
+import type { Block, By, Message } from '../src/parse.ts';
 import type { Turn } from '../src/turns.ts';
 
 export type { Hit, Row, Secret, Turn };
@@ -29,7 +29,9 @@ export type Status = {
 export type FileRef = [key: string, agent: string | undefined, line: number, part: number, item: number];
 export type ViewBlock = Block & { clipped: boolean };
 export type Command = { seq: number; text: string; failed: boolean; time?: string };
-export type FileChanges = { path: string; added: number; removed: number; changes: { seq: number; time?: string; failed: boolean; before: string; after: string; cut: boolean }[] };
+/** For a change made by a terminal command, `command` is what ran. `agent` is set when a subagent made it. */
+export type FileChange = { seq: number; agent?: string; time?: string; failed: boolean; before: string; after: string; cut: boolean; by?: By; command?: string };
+export type FileChanges = { path: string; added: number; removed: number; changes: FileChange[] };
 
 export type ViewMessage = Omit<Message, 'blocks'> & { seq: number; blocks: ViewBlock[] };
 export type SessionView = {

@@ -124,6 +124,12 @@ const resumeCommand = (cwd: string | undefined, id: string, folder?: string) =>
   `${cwd ? `cd ${quote(cwd)} && ` : ''}${folder ? `CLAUDE_CONFIG_DIR=${quote(folder)} ` : ''}claude --resume ${id}`;
 
 const isCommand = (b: Block) => b.kind === 'tool_call' && b.tool === 'Bash';
+const commandOf = (b: Block) => /^command: ([\s\S]*?)(?=\n(?:description|timeout|run_in_background|dangerouslyDisableSandbox): |$(?![\s\S]))/m.exec(b.text)?.[1] ?? b.text;
+/** The conversation asked for. The main one also counts what its subagents changed. */
+function written(key: string, agent?: string): [Conversation, string | undefined][] {
+  const { session, conversation } = load(key, agent);
+  return [[conversation, undefined], ...(agent ? [] : session.subagents.map((s): [Conversation, string] => [s.conversation, agentId(s.conversation)]))];
+}
 /** Lines that differ, ignoring what is the same at both ends. */
 function lineCounts(before: string, after: string) {
   const a = before ? before.split('\n') : [], b = after ? after.split('\n') : [];
@@ -175,7 +181,7 @@ const api: EngineApi = {
     return {
       resume: resumeCommand(c.cwd, m.sessionId),
       key, kind: kindOf(m), sessionId: m.sessionId, title: session.main?.title ?? 'Untitled session', cwd: c.cwd, branch: c.branch, start: c.start, end: c.end,
-      originalDeleted: isOriginalDeleted(m), agent, total, from: begin, turns, filesEdited: c.filesTouched.filter((f) => f.action === 'edited').length,
+      originalDeleted: isOriginalDeleted(m), agent, total, from: begin, turns, filesEdited: new Set(written(key, agent).flatMap(([x]) => x.filesTouched.filter((f) => f.action === 'edited').map((f) => f.path))).size,
       commands: c.messages.reduce((n, x) => n + x.blocks.filter(isCommand).length, 0),
       messages: c.messages.slice(begin, end).map((msg, i) => ({ ...msg, seq: begin + i + 1, blocks: msg.blocks.map(clip) })),
       subagents: session.subagents.map((s) => ({ id: agentId(s.conversation), description: s.info.description, toolUseId: s.info.toolUseId })),
@@ -209,28 +215,30 @@ const api: EngineApi = {
     const failed = failures(c);
     return c.messages.flatMap((m, i) => m.blocks.filter(isCommand).map((b) => ({
       seq: i + 1, time: m.time, failed: failed.has(b.toolUseId ?? ''),
-      text: (/^command: ([\s\S]*?)(?=\n(?:description|timeout|run_in_background|dangerouslyDisableSandbox): |$(?![\s\S]))/m.exec(b.text)?.[1] ?? b.text).slice(0, CLIP),
+      text: commandOf(b).slice(0, CLIP),
     })));
   },
   changes(key, agent) {
-    const c = load(key, agent).conversation;
-    const failed = failures(c);
     const files = new Map<string, FileChanges>();
-    c.messages.forEach((m, i) => {
-      for (const b of m.blocks)
-        for (const { path, before, after } of b.changes ?? []) {
-          if (!files.has(path)) files.set(path, { path, added: 0, removed: 0, changes: [] });
-          const f = files.get(path)!;
-          const bad = failed.has(b.toolUseId ?? '');
-          if (!bad) {
-            const n = lineCounts(before, after);
-            f.added += n.added;
-            f.removed += n.removed;
+    for (const [c, id] of written(key, agent)) {
+      const failed = failures(c);
+      c.messages.forEach((m, i) => {
+        for (const b of m.blocks)
+          for (const { path, before, after, by } of b.changes ?? []) {
+            if (!files.has(path)) files.set(path, { path, added: 0, removed: 0, changes: [] });
+            const f = files.get(path)!;
+            const bad = failed.has(b.toolUseId ?? '');
+            if (!bad) {
+              const n = lineCounts(before, after);
+              f.added += n.added;
+              f.removed += n.removed;
+            }
+            const max = 20_000, command = by && by !== 'written' ? commandOf(b) : undefined;
+            f.changes.push({ seq: i + 1, agent: id, time: m.time, failed: bad, before: before.slice(0, max), after: after.slice(0, max), cut: before.length > max || after.length > max || (command?.length ?? 0) > CLIP, by, command: command?.slice(0, CLIP) });
           }
-          const max = 20_000;
-          f.changes.push({ seq: i + 1, time: m.time, failed: bad, before: before.slice(0, max), after: after.slice(0, max), cut: before.length > max || after.length > max });
-        }
-    });
+      });
+    }
+    for (const f of files.values()) f.changes.sort((x, y) => (x.time ?? '').localeCompare(y.time ?? ''));
     return [...files.values()];
   },
   secrets() {

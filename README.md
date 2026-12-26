@@ -49,7 +49,7 @@ If Claude Code has deleted a session, one click puts its exact files back.
 
 ### See what Claude changed
 
-Every edited file and every command, in lists, including the commands that failed.
+Every edited file and every command, in lists, including the commands that failed. Files changed by terminal commands or subagents are listed too.
 
 ![A changed file with removed lines in red and added lines in green](docs/changes.png)
 

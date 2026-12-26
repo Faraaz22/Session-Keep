@@ -470,7 +470,7 @@ export function Reader({ session, target, revision, all, setAll, inset, onDelete
           {error && <p className="text-alert">{error}</p>}
         </div>
       )}
-      {tab === 'files' && <FilesChanged session={session} agent={agent} cwd={view.cwd} turns={view.turns} revision={revision} goTo={goTo} />}
+      {tab === 'files' && <FilesChanged session={session} agent={agent} cwd={view.cwd} turns={view.turns} revision={revision} goTo={goTo} openAgent={openAgent} />}
       {tab === 'commands' && <Commands session={session} agent={agent} revision={revision} goTo={goTo} />}
       <div className={tab === 'story' ? 'flex min-h-0 flex-1' : 'hidden'}>
         <div ref={scroller} onScroll={watchScroll} data-testid="conversation" className="min-h-0 min-w-0 flex-1 overflow-y-auto px-2 py-2 [overflow-anchor:none]" tabIndex={0}>

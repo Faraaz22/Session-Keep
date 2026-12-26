@@ -1,5 +1,10 @@
 # What's new
 
+## 0.4.8 (2026-12-26)
+
+- Files changed now includes files that Claude changed with terminal commands or through subagents
+- Checks for updates again sooner when there was no connection
+
 ## 0.4.7 (2026-12-26)
 
 - The installer shows how to open the app the first time

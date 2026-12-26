@@ -40,11 +40,11 @@ function useSaved<T>(ask: () => Promise<T>, deps: unknown[]) {
 const Note = ({ children }: { children: string }) => <p className="px-3 py-3 text-soft">{children}</p>;
 type Props = { session: string; agent?: string; revision: number; goTo: (seq: number) => void };
 
-export function FilesChanged({ session, agent, cwd, turns, revision, goTo }: Props & { cwd?: string; turns: Turn[] }) {
+export function FilesChanged({ session, agent, cwd, turns, revision, goTo, openAgent }: Props & { cwd?: string; turns: Turn[]; openAgent: (id: string) => void }) {
   const { value: files, error } = useSaved<FileChanges[]>(() => bridge.call('changes', session, agent), [session, agent, revision]);
   if (error) return <Note>{error}</Note>;
   if (!files) return <Note>Reading changes…</Note>;
-  if (!files.length) return <Note>Claude did not edit any files with its editing tools in this session.</Note>;
+  if (!files.length) return <Note>No changed files were found in this session.</Note>;
   const question = (seq: number) => turns.findIndex((t) => seq >= t.seq && seq <= t.last) + 1;
   return (
     <div data-testid="files" className="min-h-0 flex-1 overflow-y-auto px-2 py-1.5">
@@ -53,24 +53,31 @@ export function FilesChanged({ session, agent, cwd, turns, revision, goTo }: Pro
           <summary className="flex h-6 cursor-default items-center gap-2 rounded px-1.5 text-[12px] hover:bg-raised" title={f.path}>
             <span className="min-w-0 flex-1 truncate font-mono text-[11.5px]">{cwd && f.path.startsWith(`${cwd}/`) ? f.path.slice(cwd.length + 1) : f.path}</span>
             {f.changes.length > 1 && <span className="text-[11px] text-soft">{f.changes.length} edits</span>}
-            <span className="text-[11px] text-[light-dark(oklch(0.48_0.12_150),oklch(0.82_0.13_150))] tabular-nums">+{f.added.toLocaleString()}</span>
-            <span className="text-[11px] text-alert tabular-nums">−{f.removed.toLocaleString()}</span>
+            {f.changes.at(-1)!.by === 'deleted' && !f.changes.at(-1)!.failed ? <span className="text-[11px] text-alert">Deleted</span>
+              : f.changes.every((c) => c.command) && <span className="text-[11px] text-soft">By command</span>}
+            {f.added + f.removed > 0 && <>
+              <span className="text-[11px] text-[light-dark(oklch(0.48_0.12_150),oklch(0.82_0.13_150))] tabular-nums">+{f.added.toLocaleString()}</span>
+              <span className="text-[11px] text-alert tabular-nums">−{f.removed.toLocaleString()}</span>
+            </>}
           </summary>
           <div className="space-y-2 px-1.5 pt-1 pb-2">
             {f.changes.map((c, i) => (
               <div key={i}>
                 <div className="flex items-center gap-2 text-[11px] text-soft">
-                  <button className="text-accent hover:underline" onClick={() => goTo(c.seq)}>From question {question(c.seq)}</button>
-                  {c.failed && <span className="text-alert">This edit failed</span>}
+                  {c.agent ? <button className="text-accent hover:underline" onClick={() => openAgent(c.agent!)}>From a subagent</button>
+                    : <button className="text-accent hover:underline" onClick={() => goTo(c.seq)}>From question {question(c.seq)}</button>}
+                  {c.command && <span>{c.by === 'deleted' ? 'Deleted by this command' : 'Changed by this command'}</span>}
+                  {c.failed && <span className="text-alert">{c.command ? 'This command failed' : 'This edit failed'}</span>}
                   {c.cut && <span>Shortened</span>}
-                  <Copy text={() => c.after} className="ml-auto" />
+                  <Copy text={() => c.command ?? c.after} className="ml-auto" />
                 </div>
-                <Diff before={c.before} after={c.after} />
+                {c.command ? <pre className="code max-h-72 overflow-auto rounded bg-raised px-2 py-1 whitespace-pre-wrap">{c.command}</pre> : <Diff before={c.before} after={c.after} />}
               </div>
             ))}
           </div>
         </details>
       ))}
+      <p className="px-1.5 py-2 text-[11.5px] text-soft">Files changed by a command are worked out from the command itself. Files that a generator, installer or git changed may be missing.</p>
     </div>
   );
 }

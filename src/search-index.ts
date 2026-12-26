@@ -5,7 +5,7 @@ import { EVERY_PROJECT, kindOf, sessionKey, type Archive, type Kind, type Manife
 import { isOriginalDeleted } from './capture.ts';
 import { readSession, type Conversation } from './parse.ts';
 
-const SCHEMA = 4;
+const SCHEMA = 5;
 /** Longer outputs are indexed at both ends only. The archive keeps all of it. */
 const END = 8000;
 

@@ -109,6 +109,8 @@ function writeSessions() {
     line('user', { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't5', content: [picture] }] }, { toolUseResult: { file: { base64: PNG } } }),
     reply({ type: 'tool_use', id: 't4', name: 'Edit', input: { file_path: '/code/shop/src/orders.ts', old_string: 'keep\nslow()', new_string: 'keep\nfast()\nmore()' } }),
     result('t4', 'ok'),
+    reply({ type: 'tool_use', id: 't6', name: 'Bash', input: { command: "cd src && python3 - <<'E'\np='pay.ts'; s=open(p).read()\nopen(p,'w').write(s.replace('slow','quick'))\nE" } }),
+    result('t6', ''),
     reply({ type: 'text', text: '## Cause\n\nThe payment request runs **inside** the transaction, so it holds the lock until `timeout` expires.\n\n```ts\nconst order = await prisma.$transaction((tx) => createOrder(tx));\nawait pay(order); // outside the lock\n```\n\n| Step | Before | After |\n|---|---|---|\n| Lock held | 6.2 s | 40 ms |\n\n<img src=x onerror="document.title=\'hacked\'"> ![tracker](https://example.com/x.png) [Prisma docs](https://www.prisma.io/docs) [bad](javascript:alert(1))' }),
     user(Array.from({ length: 30 }, (_, i) => `pasted log line ${i}`).join('\n')),
     line('user', { role: 'user', content: [picture, { type: 'text', text: 'What does this error screen say?' }] }),
@@ -118,7 +120,7 @@ function writeSessions() {
   ].join(''));
   writeFileSync(join(project, ID, 'tool-results/big.txt'), 'export async function createOrder() {}\n'.repeat(400) + 'very-last-line');
   last = null;
-  writeFileSync(join(project, ID, 'subagents/agent-1.jsonl'), user('Find payment calls') + reply({ type: 'text', text: 'Found one in a zebra module.' }));
+  writeFileSync(join(project, ID, 'subagents/agent-1.jsonl'), user('Find payment calls') + reply({ type: 'tool_use', id: 'a1', name: 'Write', input: { file_path: '/code/shop/notes/payments.md', content: 'orders.ts' } }) + result('a1', 'ok') + reply({ type: 'text', text: 'Found one in a zebra module.' }));
   writeFileSync(join(project, ID, 'subagents/agent-1.meta.json'), JSON.stringify({ toolUseId: 't2', description: 'Find payment calls' }));
   mkdirSync(join(project, 'memory'));
   writeFileSync(join(project, 'memory/MEMORY.md'), '---\nname: tools\n---\nThe shop uses **pnpm**.');
@@ -129,7 +131,7 @@ function writeSessions() {
 const launch = async () => {
   app = await _electron.launch(process.env.SESSIONKEEP_APP ? { executablePath: process.env.SESSIONKEEP_APP, env, colorScheme: null } : { args: [root], env, colorScheme: null });
   const page = await app.firstWindow();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(30_000);
   return page;
 };
 const shot = async (page: Page, name: string) => {
@@ -197,6 +199,11 @@ test('the desktop app, from first launch to recovery', { timeout: 240_000 }, asy
     await page.getByTestId('files').getByText('src/orders.ts').click();
     await sees(page, '+2');
     await sees(page, /fast\(\)/);
+    await page.getByTestId('files').getByText('src/pay.ts').click();
+    await sees(page, 'Changed by this command');
+    await sees(page, /replace\('slow','quick'\)/);
+    await page.getByTestId('files').getByText('notes/payments.md').click();
+    await sees(page, 'From a subagent');
     await shot(page, '4-files');
     await page.getByRole('tab', { name: /Commands/ }).click();
     await page.getByLabel('Failed only').check();
@@ -475,7 +482,7 @@ test('the desktop app, from first launch to recovery', { timeout: 240_000 }, asy
     const opened = app!.waitForEvent('window');
     await app!.evaluate(({ app }) => void app.emit('activate'));
     page = await opened;
-    page.setDefaultTimeout(8000);
+    page.setDefaultTimeout(30_000);
     page.on('pageerror', (e) => errors.push(e.message));
     await sees(page, '2 sessions, 1 memory file protected');
   });

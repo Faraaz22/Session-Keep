@@ -1,6 +1,9 @@
 import { basename } from 'node:path';
+import { filesWritten } from './written.ts';
 import { kindOf, mainFile, type Archive, type Manifest, type SavedFile } from './archive.ts';
 
+/** A file changed by a terminal command. What changed is known only when the command contains the whole file. */
+export type By = 'written' | 'changed' | 'deleted';
 export type Block = {
   kind: 'text' | 'thinking' | 'tool_call' | 'tool_result' | 'other';
   text: string;
@@ -19,7 +22,7 @@ export type Block = {
   from?: number;
   to?: number;
   /** For edits: what was replaced, and with what. */
-  changes?: { path: string; before: string; after: string }[];
+  changes?: { path: string; before: string; after: string; by?: By }[];
 };
 export type Message = {
   role: 'user' | 'assistant' | 'tool' | 'summary' | 'divider' | 'memory';
@@ -72,7 +75,11 @@ export function* lines(parts: Iterable<Buffer>): Generator<{ text: string; compl
   if (rest.length) yield { text: Buffer.concat(rest).toString('utf8'), complete: false, from: begin, to: before };
 }
 
-function changesOf(tool: string, input: Json | undefined): Block['changes'] {
+function changesOf(tool: string, input: Json | undefined, cwd?: string): Block['changes'] {
+  if (tool === 'Bash' && typeof input?.command === 'string') {
+    const files = filesWritten(input.command, cwd);
+    return files.length ? files.map((f) => ({ path: f.path, before: '', after: f.content ?? '', by: f.deleted ? 'deleted' : f.content === undefined ? 'changed' : 'written' })) : undefined;
+  }
   const path = input?.file_path ?? input?.notebook_path;
   if (typeof path !== 'string') return;
   const text = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -144,7 +151,7 @@ export function toBlocks(record: Json, line: number): Block[] {
         return { kind: 'thinking', text: String(c.thinking ?? ''), ...at };
       case 'tool_use':
         return {
-          kind: 'tool_call', tool: String(c.name), toolUseId: c.id, ...at, changes: changesOf(String(c.name), c.input),
+          kind: 'tool_call', tool: String(c.name), toolUseId: c.id, ...at, changes: changesOf(String(c.name), c.input, record.cwd),
           text: Object.entries(c.input ?? {}).map(([k, v]) => `${k}: ${show(v)}`).join('\n'),
         };
       case 'tool_result': {
@@ -247,7 +254,7 @@ export function parse(path: string, parts: Iterable<Buffer>): Conversation {
         const input = r.message.content[b.part].input;
         const file = input?.file_path ?? input?.notebook_path;
         if (typeof file === 'string' && touched.get(file) !== 'edited') touched.set(file, FILE_TOOLS[b.tool!]!);
-      }
+      } else for (const f of b.changes ?? []) touched.set(f.path, 'edited');
     }
 
     const group: string | undefined = r.type === 'assistant' ? r.message?.id : undefined;

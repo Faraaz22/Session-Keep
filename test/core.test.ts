@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { filesWritten } from '../src/written.ts';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -633,3 +634,28 @@ test('converts an older archive without losing anything, even when interrupted o
   assert.equal(a.find(ID).files[0]!.chunks[0], id);
 });
 
+test('works out which files a command changed', () => {
+  const changed = (command: string) => filesWritten(command, '/Users/sam/shop').map((f) => (f.deleted ? '-' : '') + f.path.replace('/Users/sam/shop/', ''));
+  const cases: [string, string[]][] = [
+    ["cat > src/a.ts <<'E'\nif (x > y) rm('b.ts')\nE", ['src/a.ts']],
+    ['cd src && sed -i \'\' -e "s/a/b/" a.ts b.ts; npm test > /dev/null 2>&1', ['src/a.ts', 'src/b.ts']],
+    ["sed -i 's/a > b/c/' a.ts", ['a.ts']],
+    ['(cd docs; echo hi >> x.md); echo done | tee log.txt', ['docs/x.md', 'log.txt']],
+    ['S=/tmp/work; P=~/shop/lib; cp a.ts $S/a.ts; cp a.ts "$P/b.ts"', ['lib/b.ts']],
+    ['for f in a b; do echo x > "$f.txt"; done', ['a.txt', 'b.txt']],
+    ['mv old.ts src/new.ts && git rm -q gone.ts && rm -rf dist', ['-old.ts', 'src/new.ts', '-gone.ts']],
+    ["python3 - <<'E'\ndef ed(f,*r):\n    s=open(f).read(); open(f,'w').write(s)\ned('src/a.ts',('x','y'))\ned('b.md',('x','y'))\nE", ['src/a.ts', 'b.md']],
+    ["python3 - \"$PWD\" <<'E'\nimport json\nfor l in ['en','fr']:\n    print(json.load(open(f'x/{l}.json')))\nE", []],
+    ["python3 - src/ <<'E'\nimport sys\nd=sys.argv[1]\nfor p,a in (('a.ts','1'),('b.ts','2')):\n    open(d+p,'w').write(a)\nE", ['src/a.ts', 'src/b.ts']],
+    ["node -e \"const fs=require('fs'); fs.writeFileSync('out.json', '{}')\"", ['out.json']],
+    ["python3 -c \"from pathlib import Path; p=Path('a.py'); p.write_text('x')\"", ['a.py']],
+    ['git log > "$(date).txt"; ls -la | grep x; echo "a > b.ts"; # > c.ts', []],
+    ['grep -rn "open(\'x.ts\',\'w\')" src; cat a.ts <b.ts', []],
+  ];
+  for (const [command, files] of cases) assert.deepEqual(changed(command), files, command);
+  assert.equal(filesWritten("cat > a.ts <<'E'\none\ntwo\nE\n", '/x')[0]!.content, 'one\ntwo');
+  // Broken or strange input must never stop a session from being read.
+  const began = performance.now();
+  for (const odd of ["'", '"', '$(', '${', '<<', "cat <<'E'", '>', '`', '\\', '((((', 'a'.repeat(300_000), 'for in', "python3 -c", '$('.repeat(2000), 'x=1; ' + 'x="$x$x$x"; '.repeat(200), `python3 -c "${'open(p+q,1);p=q+p;'.repeat(3000)}"`, 'for f in a b c d e f g h; do '.repeat(300) + '>$f$f$f$f']) filesWritten(odd, '/x');
+  assert.ok(performance.now() - began < 3000, `took ${performance.now() - began} ms`);
+});
