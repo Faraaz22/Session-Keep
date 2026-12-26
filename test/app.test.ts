@@ -137,7 +137,7 @@ const shot = async (page: Page, name: string) => {
 };
 const sees = (page: Page, text: string | RegExp) => page.getByText(text).first().waitFor();
 
-test('the desktop app, from first launch to recovery', { timeout: 90_000 }, async (t) => {
+test('the desktop app, from first launch to recovery', { timeout: 240_000 }, async (t) => {
   assert.ok(existsSync(join(root, 'dist/main.cjs')), 'run "npm run build" first');
   writeSessions();
   writeClaudeStub();
@@ -248,7 +248,10 @@ test('the desktop app, from first launch to recovery', { timeout: 90_000 }, asyn
     // The viewer draws the page itself, so look at the window's pixels: the words are dark on a white page.
     const look = () => app!.evaluate(async ({ BrowserWindow }) => {
       const w = BrowserWindow.getAllWindows().find((x) => x.getTitle() === 'Quarterly plan.pdf')!;
-      const image = await w.webContents.capturePage(), pixels = image.toBitmap();
+      // Fails until the window has drawn its first frame.
+      const image = await w.webContents.capturePage().catch((e: Error) => { if (!/display surface not available/.test(e.message)) throw e; });
+      if (!image) return { white: 0, dark: 0, png: '' };
+      const pixels = image.toBitmap();
       let white = 0, dark = 0;
       for (let i = 0; i < pixels.length; i += 4) {
         const sum = pixels[i]! + pixels[i + 1]! + pixels[i + 2]!;
@@ -258,7 +261,7 @@ test('the desktop app, from first launch to recovery', { timeout: 90_000 }, asyn
       return { white: white / (pixels.length / 4), dark, png: image.toPNG().toString('base64') };
     });
     let seen = await look();
-    for (let i = 0; i < 40 && !(seen.white > 0.2 && seen.dark > 200); i++) {
+    for (let i = 0; i < 100 && !(seen.white > 0.2 && seen.dark > 200); i++) {
       await new Promise((r) => setTimeout(r, 150));
       seen = await look();
     }

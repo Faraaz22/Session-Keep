@@ -1,72 +1,89 @@
-<img src="build/logo.png" width="96" alt="Sessionkeep logo: a castle with a keyhole">
+<p align="center"><img src="build/logo.png" width="96" alt="Sessionkeep logo: a castle with a keyhole"></p>
+<h1 align="center">Sessionkeep</h1>
+<p align="center"><b>Keep every Claude Code session.</b><br>A free, private Mac app that saves your Claude Code history, so you can search it and bring it back.</p>
+<p align="center">
+  <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep.dmg"><b>Install for Mac (M1 or newer)</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep-Intel.dmg"><b>Install for Intel Macs</b></a> &nbsp;·&nbsp;
+  <a href="https://faraaz22.github.io/Session-Keep/">Website</a>
+</p>
 
-# Sessionkeep
+![Searching for "login" in Sessionkeep finds matching sessions in different projects](docs/find.png)
 
-**Claude Code deletes your sessions after 30 days by default. Sessionkeep keeps them, finds them and brings them back.**
-
-Sessionkeep is a free, private archive for your Claude Code history. It runs on your Mac, needs no account and uploads nothing.
-
-> **Status: early test version.** The Mac app and terminal commands work. To run it from source, read the [build plan](PROTOTYPE_PLAN.md).
+Claude Code deletes your sessions after 30 days by default. Sessionkeep saves them automatically in an encrypted archive on your Mac, even while its window is closed.
 
 ## What it does
 
-- **Keeps every session.** Conversations, subagent work and large tool outputs are archived automatically.
-- **Keeps memory too.** Claude's own notes and your `CLAUDE.md` files are saved, along with older versions when they change.
-- **Shows that you're protected.** You can see how many sessions are safe, when they were last checked and whether anything failed.
-- **Finds the fix.** Search by words, project, date or file, then jump to the exact message.
-- **Shows what happened, not just the chat.** Each session is a list of your questions with their answers. The work in between is folded into one line. Separate tabs show every file Claude changed and every command it ran, including the ones that failed.
-- **Shows your images.** Screenshots appear next to the message they belong to. Each is stored once, so the archive stays small.
-- **Keeps your attachments.** PDFs, text files and files mentioned with @ appear next to their message. Open them in the app or save a copy.
-- **Looks how you like.** Choose from six colour themes, in light or dark.
-- **Brings sessions back.** Restore a deleted session so Claude Code can resume it. *Files come back exactly, but we still have to prove that Claude Code resumes them.*
-- **Lets Claude look things up.** Connect Claude Code in Settings, then ask "how did we fix the login timeout last month?" Claude searches your past sessions itself.
-- **Cleans up secrets.** Sessionkeep finds likely API keys and passwords, and you choose what to remove.
-- **Deletes for good.** A session you delete is removed from the archive and isn't saved again.
-- **Lets you leave.** Export everything at any time in the original format.
+### Find any old session
+
+Search every project by words or file name, and jump to the exact message. Each session is laid out as your questions and Claude's answers, with the work in between folded away.
+
+### Ask Claude about old work (MCP)
+
+Sessionkeep has a built-in MCP server, so Claude Code can search your past sessions itself. Turn it on in Settings, then ask:
+
+> How did we fix the login timeout last month?
+
+| Claude can | MCP tool |
+|---|---|
+| Search your past sessions | `search_history` |
+| List sessions | `list_sessions` |
+| Read a session | `read_session` |
+| See what happened to a file | `file_history` |
+
+These tools can only read. Likely passwords and keys are hidden before Claude sees them.
+
+### Bring back deleted sessions
+
+If Claude Code has deleted a session, one click puts its exact files back.
+
+![A deleted session with a button to restore it to Claude Code](docs/restore.png)
+
+### See what Claude changed
+
+Every edited file and every command, in lists, including the commands that failed.
+
+![A changed file with removed lines in red and added lines in green](docs/changes.png)
+
+### Keep images, PDFs and memory
+
+Screenshots and attachments stay next to the message they belong to. Claude's memory and your `CLAUDE.md` files are saved too, with their older versions.
+
+![A question with an attached PDF](docs/files.png)
+
+### Clean up secrets
+
+Sessionkeep finds API keys and passwords that may have ended up in your sessions, and you choose which to remove.
+
+![A likely secret found in a session, with its value hidden](docs/secrets.png)
+
+### And also
+
+- **Export** everything at any time, in Claude Code's original format.
+- **Delete** a session from the archive for good.
+- **Six colour themes**, in light and dark.
 
 ## Install
 
-For Macs with Apple silicon.
+You need macOS 13 or later.
 
-1. Open the downloaded `.dmg` file and drag Sessionkeep to Applications.
-2. Open it. macOS says it can't check the app, because this test version isn't signed with an Apple developer account yet.
-3. Go to **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
+1. Download the version for your Mac: [M1 or newer](https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep.dmg) or [Intel](https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep-Intel.dmg). Not sure? **Apple menu → About This Mac** shows your chip.
+2. Open the file and drag Sessionkeep to Applications.
+3. Open Sessionkeep. macOS will say it can't check the app, because it isn't signed with Apple yet. Go to **System Settings → Privacy & Security** and choose **Open Anyway**. You only do this once.
+4. Click once to save the sessions you already have. After that, it's automatic.
 
-## How you'll use it
-
-Sessionkeep is a Mac desktop app with a small command-line tool. Open it like any other app or from the terminal:
-
-| Command | What it does |
-|---|---|
-| `sessionkeep` | Opens the desktop app |
-| `sessionkeep status` | Shows what is protected and any problems |
-| `sessionkeep search "transaction timeout"` | Searches from the terminal |
-| `sessionkeep restore <session>` | Puts a deleted session back |
-| `sessionkeep export` | Saves a copy of your archive |
-
-The first run finds your existing sessions and imports them with one click. After that, Sessionkeep archives new messages in the background as you work, even when its window is closed. A menu bar icon shows whether you're protected.
-
-Sessionkeep can't recover sessions that Claude Code deleted before you installed it.
+Sessionkeep can't recover sessions that were deleted before you installed it.
 
 ## Privacy
 
-- Your archive and search index are encrypted on your Mac.
-- The app works offline. Once a day it asks GitHub for the latest version number and sends nothing about you.
-- If you connect Claude, it can only search and read. What it reads becomes part of that conversation and goes to Anthropic, like the rest of it. Likely passwords and keys are hidden first.
-- Sessionkeep reads Claude Code's files, and the `CLAUDE.md` files in your projects, without changing them. It writes to Claude's folder only when you ask it to restore a session.
-
-[How Sessionkeep works](HOW_IT_WORKS.md) explains the design, and [File formats](FORMATS.md) shows exactly what is stored.
+- Your archive and its search index are encrypted, and the key is kept in your Mac's Keychain.
+- There is no account and no tracking, and your history is never uploaded.
+- Once a day, the app asks GitHub for the latest version number. It sends nothing about you.
+- Connecting Claude is optional. What Claude reads goes to Anthropic, like the rest of your conversation.
 
 ## Price
 
-Sessionkeep is free, including restore, export and secret cleanup. If it saves you some time, you can [support it with a donation](https://github.com/sponsors/Faraaz22?frequency=one-time).
+Sessionkeep is free. If it saves you some time, you can [support it with a donation](https://github.com/sponsors/Faraaz22?frequency=one-time).
 
-## First version
+## Licence
 
-**Included:** Claude Code on macOS.
-
-**Not included:** cloud sync, team features, AI summaries, other coding assistants, Windows and Linux.
-
----
-
-Sessionkeep is an independent project and is not affiliated with Anthropic.
+[MIT](LICENSE)

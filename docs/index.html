@@ -12,7 +12,7 @@
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:light;--gold:#ffc53d;--ink:#17130a;--soft:#5b5443;--rule:#17130a}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-weight:750;font-stretch:88%;letter-spacing:-.015em;text-wrap:balance}
 h1{font-size:clamp(40px,4.35vw,60px);line-height:.98;letter-spacing:-.03em}
@@ -25,10 +25,14 @@ img{display:block;width:100%;height:auto}
 .w{max-width:1240px;margin:auto;padding-inline:max(4vw,20px)}
 .gold{background:var(--gold)}
 nav{display:flex;align-items:center;gap:28px;padding-block:10px;font-size:17px}
-nav a{text-decoration:none;padding-block:8px}nav a:hover{text-decoration:underline}
+nav a{text-decoration:none}nav a:not(.go){padding-block:8px}nav a:not(.go):hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:6px;font-weight:750;font-size:21px;margin-right:auto}.brand:hover{text-decoration:none}.brand img{width:46px;margin-left:-5px}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:10px 30px;background:var(--ink);color:#fff;font-weight:650;font-size:20px;text-decoration:none;border-radius:4px;white-space:nowrap}
+.go svg{width:1.15em;height:1.15em;margin-right:.55em;fill:none;stroke:var(--gold);stroke-width:3;flex:none}
 .go:hover{background:#3a3222}.go:not([href]){background:#6b6250;cursor:default}
+.big{min-height:84px;padding:12px 38px;font-size:29px;font-weight:750;font-stretch:92%;border-radius:8px}
+.bar{position:sticky;top:0;z-index:5}.bar .go{min-height:42px;padding:6px 18px;font-size:17px}.bar:not(.on) .go{display:none}
+.bar.on{border-bottom:2px solid var(--ink)}
 .head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-block:clamp(14px,1.8vw,26px) clamp(20px,2.4vw,34px)}
 .head h1{flex:1 1 560px}.head small{display:block;font-size:15px;margin-top:8px}
 .show{list-style:none;margin:0;padding:0 0 clamp(28px,3vw,44px);position:relative;display:grid;grid-template-columns:minmax(300px,4fr) 8fr;grid-template-rows:repeat(6,1fr);column-gap:clamp(20px,2.4vw,36px)}
@@ -36,7 +40,7 @@ nav a{text-decoration:none;padding-block:8px}nav a:hover{text-decoration:underli
 .show button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;display:flex;flex-direction:column;justify-content:center}
 .show button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
 .show b{font-size:21px;font-weight:750;font-stretch:90%;line-height:1.15}.show span{font-size:16px;line-height:1.35;margin-top:2px}
-.show button:hover{background:#17130a14}.show button[aria-pressed=true]{background:var(--ink);color:#fff}
+.show button:hover{background:#17130a14}.show button[aria-pressed=true]{background:#fff}
 .see{display:none;position:absolute;top:0;right:0;bottom:clamp(28px,3vw,44px);width:calc((100% - clamp(20px,2.4vw,36px))*8/12);border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
 .show button[aria-pressed=true]+.see{display:block}.see img{width:100%;height:100%;object-fit:cover;object-position:top left}
 .see .term{height:100%;border:0;border-radius:0;font-size:18px;padding:32px 36px}
@@ -63,17 +67,19 @@ details{border-top:2px solid var(--ink)}summary{cursor:pointer;font-weight:650;f
 .end p{margin-top:16px}footer{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;margin-top:clamp(48px,6vw,84px)}footer span{margin-right:auto}
 [hidden]{display:none!important}
 @media(max-width:900px){.show{display:block}.show button{width:100%;cursor:default;padding:12px 0 10px}.show button,.show button:hover,.show button[aria-pressed=true]{background:none;color:inherit}.see,.show button[aria-pressed=true]+.see{display:block;position:static;width:auto;margin-bottom:22px}.see .term{font-size:14px;padding:18px;white-space:pre-wrap}.strip,.split{grid-template-columns:1fr}}
-@media(max-width:640px){body{font-size:17px}nav{gap:18px}nav a:not(.brand):not(.keep){display:none}
+@media(max-width:640px){body{font-size:17px}nav{gap:18px}nav a:not(.brand):not(.keep):not(.go){display:none}.bar.on .keep{display:none}.head>div,.big{width:100%}
 table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-top:2px solid var(--ink);padding-bottom:16px}tbody tr>*{border:0!important}tbody th{font-size:19px;padding:12px 0 8px}td{display:grid;grid-template-columns:130px 1fr;width:auto;gap:10px;padding:7px 10px}td::before{content:attr(data-n);color:var(--ink);font-weight:500}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div class="gold bar"><div class="w">
+  <nav><a class="brand" href="#"><img src="logo.svg" alt="">Sessionkeep</a><a href="#features">Features</a><a class="keep" href="#compare">Compare</a><a href="#install">Setup</a><a href="#questions">Questions</a><a data-donate hidden>Donate</a><a class="go" data-download><span>Install</span></a></nav>
+</div></div>
 <div class="gold"><div class="w">
-  <nav><a class="brand" href="#"><img src="logo.svg" alt="">Sessionkeep</a><a href="#features">Features</a><a class="keep" href="#compare">Compare</a><a href="#install">Install</a><a href="#questions">Questions</a><a data-donate hidden>Donate</a></nav>
   <header class="head">
     <h1>Keep every Claude Code session</h1>
-    <div><a class="go" data-download><span>Install for Mac</span></a><small>Free. 90 MB, M1 or newer, macOS 13 or later</small></div>
+    <div><a class="go big" data-download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-5.5 6 6 6-6M4 21h16"/></svg><span>Install for Mac</span></a><small><span data-chip>Free, for M1 or newer.</span> <a data-other hidden>Intel Mac? Get this one</a></small></div>
   </header>
   <ul class="show" id="features">
 <li id="find"><button type="button" aria-pressed="true"><b>Find any old session</b><span>Search every project by words or file name.</span></button>
@@ -122,8 +128,8 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
 <tr><th scope="row">Encrypted archive</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
 <tr><th scope="row">Find and remove secrets</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
 <tr><th scope="row">Older versions of memory files</th><td data-n="Sessionkeep" class="us">Free</td><td data-n="Recallnor" class="no">Not stated</td><td data-n="Contextify" class="no">Not stated</td><td data-n="Agent Sessions" class="no">Not stated</td></tr>
-<tr><th scope="row">Runs on</th><td data-n="Sessionkeep" class="us">Apple silicon Macs</td><td data-n="Recallnor" class="">Apple silicon and Intel Macs</td><td data-n="Contextify" class="">Mac, Windows, Linux</td><td data-n="Agent Sessions" class="">Mac</td></tr>
-<tr><th scope="row">Price</th><td data-n="Sessionkeep" class="us"><b>Free</b></td><td data-n="Recallnor" class="">Free with limits. Pro is $19 once, $29 from February 2027</td><td data-n="Contextify" class="">Free for personal use, $8 a month per person for work</td><td data-n="Agent Sessions" class="">Open source</td></tr>
+<tr><th scope="row">Runs on</th><td data-n="Sessionkeep" class="us">Apple silicon and Intel Macs</td><td data-n="Recallnor" class="">Apple silicon and Intel Macs</td><td data-n="Contextify" class="">Mac, Windows, Linux</td><td data-n="Agent Sessions" class="">Mac</td></tr>
+<tr><th scope="row">Price</th><td data-n="Sessionkeep" class="us"><b>Free</b>, open source</td><td data-n="Recallnor" class="">Free with limits. Pro is $19 once, $29 from February 2027</td><td data-n="Contextify" class="">Free for personal use, $8 a month per person for work</td><td data-n="Agent Sessions" class="">Open source</td></tr>
 </tbody></table>
   <p class="small">Checked in December 2026 on each app's own website or project page. "Not stated" means we didn't find it there, so the app may still have it.</p>
 </section>
@@ -140,6 +146,7 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
 <section class="w split" id="install">
   <h2>Installing it</h2>
   <ol>
+    <li><b>Pick your Mac</b><p>You need macOS 13 or later. Choose <a data-arm>M1 or newer</a> or <a data-intel>Intel</a>. Not sure? Apple menu → About This Mac shows your chip.</p></li>
     <li><b>Drag it to Applications</b><p>Open the downloaded file and drag Sessionkeep across.</p></li>
     <!-- Remove the next step once the app is signed with an Apple Developer ID. -->
     <li><b>Allow it once</b><p>macOS will say it can't check the app, because it isn't signed with Apple yet. Go to System Settings → Privacy &amp; Security and choose Open Anyway.</p></li>
@@ -156,13 +163,13 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
 <details><summary>How much space does it use?</summary><p>Less than the original files. Everything is compressed, and repeated images and PDFs are stored once.</p></details>
 <details><summary>Can I take my history elsewhere?</summary><p>Yes. Export everything at any time, in Claude Code's original format.</p></details>
 <details><summary>What if I get a new Mac?</summary><p>Copy the archive folder across and unlock it with your recovery key, which you can create in Settings. Without that key, a copied archive can't be opened.</p></details>
-<details><summary>Does it work on Windows, Linux or Intel Macs?</summary><p>Not yet.</p></details>
+<details><summary>Which computers does it work on?</summary><p>Any Mac with macOS 13 or later, with Apple silicon or Intel. There is no Windows or Linux version yet.</p></details>
   </div>
 </section>
 </main>
 
 <div class="gold end"><div class="w">
-  <div><h2>Save today's sessions while they're still there</h2><a class="go" data-download><span>Install for Mac</span></a></div>
+  <div><h2>Save today's sessions while they're still there</h2><a class="go big" data-download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-5.5 6 6 6-6M4 21h16"/></svg><span>Install for Mac</span></a></div>
   <p data-donate hidden>If it saves you an afternoon, <a>you can support it with a donation</a>.</p>
   <footer><span>Independent. Not affiliated with Anthropic or the other apps named here.</span><a data-notes hidden>Release notes</a><a data-code hidden>GitHub</a></footer>
 </div></div>
@@ -181,11 +188,21 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
   const all = (name) => document.querySelectorAll(`[data-${name}]`);
   const show = (name, href) => all(name).forEach((e) => { e.hidden = false; (e.querySelector('a') ?? e).href = href; });
   if (repo) {
-    show('download', `https://github.com/${repo}/releases/latest/download/Sessionkeep.dmg`);
+    const file = (name) => `https://github.com/${repo}/releases/latest/download/${name}.dmg`, arm = file('Sessionkeep'), intel = file('Sessionkeep-Intel');
+    show('download', arm); show('other', intel); show('arm', arm); show('intel', intel);
+    // Chrome and Edge can tell which chip the Mac has. Safari and Firefox can't, so the other link always stays.
+    navigator.userAgentData?.getHighEntropyValues(['architecture', 'platform']).then((mac) => {
+      if (mac.platform !== 'macOS' || mac.architecture !== 'x86') return;
+      show('download', intel); show('other', arm);
+      all('chip')[0].textContent = 'Free, for Intel Macs.'; all('other')[0].textContent = 'M1 or newer? Get this one';
+    }).catch(() => {});
     show('notes', `https://github.com/${repo}/releases`);
     show('code', `https://github.com/${repo}`);
   } else all('download').forEach((e) => { e.querySelector('span').textContent = 'Coming soon'; });
   if (donate) show('donate', donate);
+
+  // The small button in the top bar appears once the big one has scrolled away.
+  new IntersectionObserver(([big]) => document.querySelector('.bar').classList.toggle('on', !big.isIntersecting)).observe(document.querySelector('.head .big'));
 }
 </script>
 </body>

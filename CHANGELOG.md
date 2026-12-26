@@ -1,5 +1,10 @@
 # What's new
 
+## 0.4.6 (2026-12-26)
+
+- Works on Intel Macs too, with its own installer
+- Open source under the MIT licence
+
 ## 0.4.5 (2026-12-26)
 
 - The app tells you when a new version is out

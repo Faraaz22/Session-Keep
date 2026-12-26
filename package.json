@@ -1,7 +1,8 @@
 {
   "name": "sessionkeep",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "updateRepo": "Faraaz22/Session-Keep",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +14,7 @@
   "scripts": {
     "app": "npm run build && electron .",
     "build": "node build/build.ts",
-    "package": "npm run build && electron-builder --mac dmg && node build/shrink.ts",
+    "package": "npm run build && electron-builder --mac dmg --arm64 --x64 && node build/shrink.ts",
     "sessionkeep": "node src/cli.ts",
     "test": "npm run build && node --test test/*.test.ts",
     "typecheck": "tsc"
@@ -50,8 +51,7 @@
       "dist/**",
       "package.json",
       "!node_modules/better-sqlite3-multiple-ciphers/{deps,src}",
-      "!node_modules/better-sqlite3-multiple-ciphers/prebuilds/{win32,linux,linuxmusl}-*",
-      "!node_modules/better-sqlite3-multiple-ciphers/prebuilds/darwin-x64.node"
+      "!node_modules/better-sqlite3-multiple-ciphers/prebuilds/!(darwin-${arch}).node"
     ],
     "directories": {
       "output": "release",
