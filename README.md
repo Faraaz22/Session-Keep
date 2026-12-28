@@ -37,13 +37,13 @@ Sessionkeep has a built-in MCP server, so Claude Code can search your past sessi
 | Search your past sessions | `search_history` |
 | List sessions | `list_sessions` |
 | Read a session | `read_session` |
-| See what happened to a file | `file_history` |
+| Find the sessions that read or edited a file | `file_history` |
 
-These tools can only read. Likely passwords and keys are hidden before Claude sees them.
+These tools can only read. Likely passwords and keys are hidden before Claude sees them, though unusual ones can be missed.
 
 ### Bring back deleted sessions
 
-If Claude Code has deleted a session, one click puts its exact files back.
+If Claude Code has deleted a session, Sessionkeep can put its files back where they were. It never replaces a file that's already there.
 
 ![A deleted session with a button to restore it to Claude Code](docs/restore.png)
 
@@ -84,13 +84,15 @@ You need macOS 13 or later.
    ```sh
    xattr -dr com.apple.quarantine /Applications/Sessionkeep.app && open /Applications/Sessionkeep.app
    ```
-4. Click once to save the sessions you already have. After that, it's automatic.
+4. Click **Start protecting sessions** to save the ones you already have. New messages are then saved automatically while Sessionkeep is running, even with its window closed.
+5. Turn on **Settings → Protection → Open at login**, so it's running again after you restart your Mac. It's off by default, and nothing is saved while Sessionkeep is closed.
 
 Sessionkeep can't recover sessions that were deleted before you installed it.
 
 ## Privacy
 
 - Your archive and its search index are encrypted, and the key is kept in your Mac's Keychain.
+- To open a backup of your archive on another Mac, you need a recovery key. Create one in **Settings → Archive** and keep it somewhere else. If you lose both the Keychain entry and the recovery key, nobody can open the archive.
 - There is no account and no tracking, and your history is never uploaded.
 - Once a day, the app asks GitHub for the latest version number. It sends nothing about you.
 - Connecting Claude is optional. What Claude reads goes to Anthropic, like the rest of your conversation.
