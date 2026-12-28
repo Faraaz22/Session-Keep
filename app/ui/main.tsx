@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Hit, Row, Settings, Status, Updates } from '../api.ts';
-import { Icon, IconButton, Logo, projectTone } from './bits.tsx';
+import { EVERYTHING, projectLabels, projectOf } from '../../src/projects.ts';
+import type { Hit, Row, Settings, SidebarView, Status, Updates } from '../api.ts';
+import { Icon, IconButton, Logo } from './bits.tsx';
 import { errorText, bridge, when } from './bridge.ts';
 import { headline, isProtected, Protection, type SettingsTab } from './Protection.tsx';
+import { inView, Projects } from './Projects.tsx';
 import { Reader } from './Reader.tsx';
 import { Recover, Welcome } from './Setup.tsx';
 import './style.css';
@@ -38,6 +40,9 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
   const [sidebar, setSidebar] = useState(true);
   const [allSteps, setAllSteps] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
+  const [view, setView] = useState<SidebarView>();
+  /** The project that is open because one of its sessions is being read. */
+  const [reading, setReading] = useState<string>();
   const [hits, setHits] = useState<Hit[]>();
   const [question, setQuestion] = useState('');
   const [open, setOpen] = useState<{ key: string; target?: { seq: number; agent?: string }; n: number }>();
@@ -48,7 +53,9 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
   const list = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (status.revision) void bridge.call('sessions').then((r) => (setRows(r), setError('')), (e) => setError(errorText(e)));
+    // The view is read once. After that the window has the latest one.
+    if (status.revision) void Promise.all([bridge.call('sessions'), bridge.call('sidebar')])
+      .then(([r, v]) => (setRows(r), setView((old) => old ?? v), setError('')), (e) => setError(errorText(e)));
   }, [status.revision]);
   useEffect(() => {
     void bridge.updates().then((u) => setUpdates((old) => old ?? u));
@@ -77,13 +84,21 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
     };
   }, [question, status.revision]);
 
-  const shown: (Row | Hit)[] = hits ?? rows;
-  // Newest project first. Memory sits above a project's sessions.
-  const groups = new Map<string, (Row | Hit)[]>();
-  if (!hits) for (const r of rows) groups.set(r.project, [...(groups.get(r.project) ?? []), r]);
-  for (const g of groups.values()) g.sort((a, b) => Number(a.kind === 'session') - Number(b.kind === 'session'));
-  const show = (r: Row | Hit) => {
+  const change = (c: Partial<SidebarView>) => {
+    const next = { ...(view ?? EVERYTHING), ...c };
+    setView(next);
+    void bridge.call('setSidebar', next).catch((e) => setError(errorText(e)));
+  };
+  const labels = useMemo(() => projectLabels([...new Map(rows.map((r) => [projectOf(r.key), { dir: projectOf(r.key), name: r.project, path: r.path }])).values()]), [rows]);
+  const visible = useMemo(() => inView(rows, view ?? EVERYTHING), [rows, view]);
+  const shown: (Row | Hit)[] = hits ?? visible;
+  /** From inside a project, the others stay as they are, so nothing moves under the pointer. */
+  const show = (r: Row | Hit, inside = false) => {
     setPanel(false);
+    if (!inside) {
+      setReading(projectOf(r.key));
+      if (view?.shut) change({ shut: undefined });
+    }
     const target = 'excerpt' in r && r.message ? { seq: r.message, agent: r.agent ?? undefined } : undefined;
     setOpen((o) => ({ key: r.key, target, n: (o?.n ?? 0) + 1 }));
   };
@@ -98,8 +113,8 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
     }
   };
   const move = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('details[open] li button, :scope > ul button') ?? [])];
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || (e.target as HTMLElement).closest('[data-chooser]')) return;
+    const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLButtonElement) + (e.key === 'ArrowDown' ? 1 : -1);
     e.preventDefault();
     if (at < 0) box.current?.focus();
@@ -108,24 +123,26 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
 
   // Start on the latest session instead of an empty page.
   useEffect(() => {
-    const latest = rows.find((r) => r.kind === 'session') ?? rows[0];
-    if (!open || !rows.some((r) => r.key === open.key)) setOpen(latest && { key: latest.key, n: 0 });
+    if (open && rows.some((r) => r.key === open.key)) return;
+    const latest = visible.find((r) => r.kind === 'session') ?? visible[0] ?? rows[0];
+    setOpen(latest && { key: latest.key, n: 0 });
+    setReading(latest && projectOf(latest.key));
   }, [rows, open?.key]);
 
   const alert = status.phase === 'stopped' || status.problems.length > 0;
-  const entry = (r: Row | Hit) => (
+  const entry = (r: Row | Hit, outside = true) => (
     <li key={r.key}>
-      <button onClick={() => show(r)} aria-current={!panel && open?.key === r.key} title={r.title}
+      <button onClick={() => show(r, !outside)} aria-current={!panel && open?.key === r.key} title={r.originalDeleted ? `${r.title}\nOnly in Sessionkeep: Claude Code no longer has it` : r.title}
         className="block w-full rounded px-1.5 py-px text-left hover:bg-white/8 aria-[current=true]:bg-frame-on">
         <span className="flex h-5 items-center gap-1.5">
           {r.kind !== 'session' && <NoteIcon />}
           <span className="min-w-0 flex-1 truncate">{r.title}</span>
-          {Boolean(r.originalDeleted) && <span className="shrink-0 text-[10.5px] text-good">Only in Sessionkeep</span>}
+          {Boolean(r.originalDeleted) && <span className="size-1.5 shrink-0 rounded-full bg-good"><span className="sr-only">Only in Sessionkeep</span></span>}
           <span className="shrink-0 text-[10.5px] text-frame-soft tabular-nums">{when(r.end)}</span>
         </span>
         {'excerpt' in r && (
           <span className="mb-0.5 line-clamp-2 text-[11px] leading-snug break-words text-frame-soft">
-            <span className="font-medium text-frame-ink">{r.project}</span> <Excerpt text={r.excerpt} />
+            <span className="font-medium text-frame-ink">{labels.get(projectOf(r.key)) ?? r.project}</span> <Excerpt text={r.excerpt} />
           </span>
         )}
       </button>
@@ -148,17 +165,9 @@ function Library({ status, settings, setSettings }: { status: Status; settings: 
             className="h-6 w-full rounded bg-frame-field px-2 text-frame-ink placeholder:text-frame-soft" />
         </div>
         <nav ref={list} aria-label="Sessions" data-testid="sessions" className="min-h-0 flex-1 overflow-y-auto px-1.5 [scrollbar-width:thin]">
-          {hits ? <ul>{hits.map(entry)}</ul> : [...groups].map(([name, items]) => (
-            <details key={name} open className="mb-1">
-              <summary className="flex h-5 cursor-default list-none items-center gap-1.5 px-1.5 text-[11.5px] font-semibold">
-                <span aria-hidden className="tile" style={projectTone(name)}>{[...name][0]?.toUpperCase()}</span>
-                <span className="min-w-0 flex-1 truncate">{name}</span>
-                <span className="text-[10.5px] font-normal text-frame-soft tabular-nums">{items.filter((r) => r.kind === 'session').length || ''}</span>
-              </summary>
-              <ul>{items.map(entry)}</ul>
-            </details>
-          ))}
-          {!shown.length && !error && (
+          {hits ? <ul>{hits.map((h) => entry(h))}</ul>
+            : view && rows.length > 0 && <Projects rows={rows} view={view} change={change} labels={labels} reading={reading} entry={(r, recent = false) => entry(r, recent)} />}
+          {!(hits ?? rows).length && !error && (
             <p className="px-1.5 py-2 text-[12px] text-frame-soft">
               {hits ? 'Nothing matches. Try fewer or different words.' : status.phase === 'importing' ? 'Your sessions will appear here.' : 'No Claude Code sessions yet. New ones appear here automatically.'}
             </p>

@@ -16,6 +16,7 @@ import { findSecrets, MARKER } from '../src/secrets.ts';
 import { refuseRealClaude, restore } from '../src/restore.ts';
 import { SearchIndex } from '../src/search-index.ts';
 import { sharePage } from '../app/share.ts';
+import { projectLabels } from '../src/projects.ts';
 import { isNewer } from '../src/version.ts';
 import { runOnce } from '../src/watch.ts';
 
@@ -392,6 +393,28 @@ test('a shared page holds only the chat, with secrets hidden and nothing active'
     assert.ok(html.includes(s), s);
   for (const s of [PASSWORD, KEY, 'tool-output-text', 'private-thought', 'attached-contents', 'abandoned', 'Summary so far', 'startmarker', 'zebra', '/code/app', '<script', '<img', 'src=', 'javascript:'])
     assert.ok(!html.includes(s), s);
+});
+
+test('projects with the same folder name get names that tell them apart', () => {
+  const p = (path: string | null, name = path!.split('/').at(-1)!) => ({ dir: path?.replaceAll('/', '-') ?? name, name, path });
+  const names = (...all: ReturnType<typeof p>[]) => [...projectLabels(all).values()];
+  assert.deepEqual(names(p('/code/shop'), p('/work/app'), p('/home/app')), ['shop', 'app (work)', 'app (home)']);
+  assert.deepEqual(names(p('/a/client/app'), p('/b/client/app')), ['app (a/client)', 'app (b/client)']);
+  assert.deepEqual(names(p('/app'), p('/x/app')), ['app (-app)', 'app (x)']);
+  assert.equal(new Set(names(p('/x/app'), { dir: 'other', name: 'app', path: '/x/app' })).size, 2);
+});
+
+test('the sidebar choice is kept, encrypted, and survives a removal', () => {
+  richSession();
+  const a = writer();
+  scan(a, claude);
+  assert.equal(a.sidebar.only, false);
+  const view = { only: true, chosen: ['-code-topsecretclient'], known: ['-code-app'], open: ['-code-app'], shut: 'x' };
+  a.setSidebar(view);
+  a.delete(`-code-app/${ID}`);
+  a.close();
+  assert.deepEqual(new Archive(home, keys).sidebar, view);
+  assert.ok(!readFileSync(join(home, 'archive/library.rcl')).includes('topsecretclient'));
 });
 
 test('a removed secret is gone everywhere and never comes back', () => {

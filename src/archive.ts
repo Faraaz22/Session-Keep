@@ -5,6 +5,7 @@ import {
 import { join } from 'node:path';
 import { fingerprint, open, seal, type Keys } from './crypto.ts';
 import { errorText, isRunning, writeAtomic } from './files.ts';
+import { EVERYTHING, type SidebarView } from './projects.ts';
 import { CHUNK, pieces } from './pieces.ts';
 import { Cleaner, findSecrets, preview, type Mark } from './secrets.ts';
 
@@ -26,6 +27,8 @@ type Library = {
   deleted: { key: string; at: string }[];
   /** True while a removal is under way, so an interrupted one is finished later. */
   busy: boolean;
+  /** Kept here because project names should not be readable on disk. */
+  sidebar?: SidebarView;
 };
 export type Secret = { id: string; kind: string; preview: string; count: number; sessions: string[] };
 export type SavedFile = FileVersion & {
@@ -339,6 +342,13 @@ export class Archive {
   /** Lets a deleted session be archived again, if Claude Code still has it. */
   allowAgain(key: string) {
     this.#saveLibrary({ deleted: this.#library.deleted.filter((d) => d.key !== key) });
+  }
+
+  get sidebar(): SidebarView {
+    return this.#library.sidebar ?? EVERYTHING;
+  }
+  setSidebar(sidebar: SidebarView) {
+    this.#saveLibrary({ sidebar });
   }
 
   /** Everything that looks like a secret, most frequent first. */

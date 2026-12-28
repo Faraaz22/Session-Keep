@@ -3,8 +3,11 @@ import type { Secret } from '../src/archive.ts';
 import type { Hit, Row } from '../src/search-index.ts';
 import type { Block, By, Message } from '../src/parse.ts';
 import type { Turn } from '../src/turns.ts';
+import type { SidebarView } from '../src/projects.ts';
 
-export type { Hit, Row, Secret, Turn };
+export type { Hit, Row, Secret, SidebarView, Turn };
+/** The same as in src/archive.ts, which the window cannot load. */
+export const EVERY_PROJECT = 'every-project';
 
 /** What the window shows about archiving. "stopped" means new messages are not being saved. */
 export type Status = {
@@ -63,6 +66,8 @@ export type EngineApi = {
   recover(key: string): void;
   newRecoveryKey(): string;
   sessions(): Row[];
+  sidebar(): SidebarView;
+  setSidebar(view: SidebarView): void;
   search(question: string, project?: string): Hit[];
   session(key: string, agent: string | undefined, from: number, count: number): SessionView;
   block(key: string, agent: string | undefined, line: number, part: number): { text: string; cut: boolean };
@@ -88,7 +93,7 @@ export type EngineApi = {
   share(key: string): { title: string; html: string };
 };
 export type EngineCall = keyof EngineApi;
-export const ENGINE_CALLS: EngineCall[] = ['setup', 'recover', 'newRecoveryKey', 'sessions', 'search', 'session', 'block', 'attached', 'memoryVersion', 'find', 'commands', 'changes', 'secrets', 'secretValue', 'removeSecrets', 'ignoreSecret', 'deleteSession', 'allowAgain', 'verify', 'restore', 'exportAll', 'share'];
+export const ENGINE_CALLS: EngineCall[] = ['setup', 'recover', 'newRecoveryKey', 'sessions', 'sidebar', 'setSidebar', 'search', 'session', 'block', 'attached', 'memoryVersion', 'find', 'commands', 'changes', 'secrets', 'secretValue', 'removeSecrets', 'ignoreSecret', 'deleteSession', 'allowAgain', 'verify', 'restore', 'exportAll', 'share'];
 
 export const THEMES = ['petrol', 'forest', 'cobalt', 'plum', 'clay', 'graphite'] as const;
 export type Appearance = { theme: (typeof THEMES)[number]; mode: 'system' | 'light' | 'dark' };

@@ -166,6 +166,8 @@ const api: EngineApi = {
     return key;
   },
   sessions: () => ready().index.list(),
+  sidebar: () => ready().archive.sidebar,
+  setSidebar: (view) => ready().archive.setSidebar(view),
   search: (question, project) => ready().index.search(question, { limit: 50, ...(project ? { project } : {}) }),
   session(key, agent, from, count) {
     const m = manifest(key);

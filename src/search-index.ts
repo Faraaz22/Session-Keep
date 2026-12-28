@@ -11,7 +11,7 @@ const END = 8000;
 
 export type Hit = { key: string; kind: Kind; sessionId: string; title: string; project: string; end: string | null; originalDeleted: boolean; message: number | null; agent: string | null; excerpt: string; text?: string };
 export type FileUse = { key: string; sessionId: string; title: string; project: string; end: string | null; edited: number; message: number | null; agent: string | null };
-export type Row = { key: string; kind: Kind; sessionId: string; title: string; project: string; end: string | null; originalDeleted: number; messages: number };
+export type Row = { key: string; kind: Kind; sessionId: string; title: string; project: string; end: string | null; originalDeleted: number; messages: number; path: string | null };
 /** `text` also returns the whole part that matched best. */
 export type Filters = { project?: string; since?: string; limit?: number; text?: boolean };
 
@@ -158,7 +158,7 @@ export class SearchIndex {
   }
 
   list(): Row[] {
-    return this.#db.prepare(`SELECT s.key, s.kind, s.session_id sessionId, s.title, p.name project, s.end, s.original_deleted originalDeleted,
+    return this.#db.prepare(`SELECT s.key, s.kind, s.session_id sessionId, s.title, p.name project, p.path, s.end, s.original_deleted originalDeleted,
       (SELECT count(*) FROM messages WHERE session = s.id) messages
       FROM sessions s JOIN projects p ON p.id = s.project_id ORDER BY s.end DESC`).all() as Row[];
   }
