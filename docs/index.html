@@ -38,7 +38,7 @@ nav a{text-decoration:none}nav a:not(.go){padding-block:8px}nav a:not(.go):hover
 .bar.on{border-bottom:2px solid var(--ink)}
 .head{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-block:clamp(14px,1.8vw,26px) clamp(20px,2.4vw,34px)}
 .head h1{flex:1 1 560px}.head small{display:block;font-size:15px;margin-top:8px}
-.show{list-style:none;margin:0;padding:0 0 clamp(28px,3vw,44px);position:relative;display:grid;grid-template-columns:minmax(300px,4fr) 8fr;grid-template-rows:repeat(6,1fr);column-gap:clamp(20px,2.4vw,36px)}
+.show{list-style:none;margin:0;padding:0 0 clamp(28px,3vw,44px);position:relative;display:grid;grid-template-columns:minmax(300px,4fr) 8fr;grid-template-rows:repeat(7,1fr);column-gap:clamp(20px,2.4vw,36px)}
 .show li{grid-column:1;border-top:2px solid var(--ink);display:grid}.show li:last-child{border-bottom:2px solid var(--ink)}
 .show button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 14px;display:flex;flex-direction:column;justify-content:center}
 .show button:focus-visible{outline:3px solid #2563eb;outline-offset:-3px}
@@ -88,6 +88,8 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
   <ul class="show" id="features">
 <li id="find"><button type="button" aria-pressed="true"><b>Find any old session</b><span>Search every project by words or file name.</span></button>
 <div class="see"><img src="find.png" width="1476" height="1072" alt="Searching for login finds matching sessions in different projects"></div></li>
+<li id="share"><button type="button" aria-pressed="false"><b>Share a session</b><span>As one web page, with likely secrets hidden.</span></button>
+<div class="see"><img src="share.png" width="1476" height="1072" alt="Saving a chat as a web page that opens in any browser"></div></li>
 <li id="restore"><button type="button" aria-pressed="false"><b>Bring back deleted sessions</b><span>Restore puts the exact files back.</span></button>
 <div class="see"><img src="restore.png" width="1476" height="1072" alt="A deleted session marked Only in Sessionkeep, with a Restore to Claude Code button"></div></li>
 <li id="ask"><button type="button" aria-pressed="false"><b>Ask Claude about old work</b><span>Through a built-in MCP server.</span></button>

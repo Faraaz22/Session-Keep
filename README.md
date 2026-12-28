@@ -26,6 +26,12 @@ It also lets sessions build on each other. Through MCP, a new session can look u
 
 Search every project by words or file name, and jump to the exact message. Each session is laid out as your questions and Claude's answers, with the work in between folded away.
 
+### Share a session
+
+Save a chat as one web page and send it to anyone. It opens in any browser, so they don't need Sessionkeep. It has your questions and Claude's replies, without the steps in between or your attachments. Likely passwords and keys are hidden, but unusual ones can be missed, so read it through before you send it.
+
+![Saving a chat as a web page](docs/share.png)
+
 ### Ask Claude about old work (MCP)
 
 Sessionkeep has a built-in MCP server, so Claude Code can search your past sessions itself. Turn it on in Settings, then ask:
@@ -69,6 +75,7 @@ Sessionkeep finds API keys and passwords that may have ended up in your sessions
 
 - **Export** everything at any time, in Claude Code's original format.
 - **Delete** a session from the archive for good.
+- **Choose your projects:** show all of them in the sidebar, or only the ones you pick.
 - **Six colour themes**, in light and dark.
 
 ## Install

@@ -1,5 +1,12 @@
 # What's new
 
+## 0.5.0 (2026-12-28)
+
+- Share a session: save the chat as one web page that opens in any browser, with likely passwords and keys hidden
+- Tidier sidebar: your recent sessions are on top, and projects stay folded until you open them
+- Choose which projects the sidebar shows
+- Projects whose folders have the same name are no longer mixed together
+
 ## 0.4.8 (2026-12-26)
 
 - Files changed now includes files that Claude changed with terminal commands or through subagents
