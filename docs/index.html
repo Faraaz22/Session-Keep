@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sessionkeep: keep every Claude Code session</title>
-<meta name="description" content="A free, private Mac app that saves your Claude Code sessions before they're deleted, and lets you search and restore them.">
+<meta name="description" content="A free, private Mac app that saves your Claude Code sessions before they're deleted, and lets you search, share and restore them.">
 <meta property="og:title" content="Sessionkeep">
-<meta property="og:description" content="Keep every Claude Code session. Free, private and on your Mac.">
+<meta property="og:description" content="Keep every Claude Code session, and share any of them as a web page. Free, private and on your Mac.">
+<meta property="og:image" content="https://faraaz22.github.io/Session-Keep/share-card.png">
+<meta property="og:image:width" content="2540"><meta property="og:image:height" content="1520">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -86,10 +89,10 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
     <div><a class="go big" data-download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-6-5.5 6 6 6-6M4 21h16"/></svg><span>Install for Mac</span></a><small><span data-chip>Free, for M1 or newer.</span> <a data-other hidden>Intel Mac? Get this one</a></small></div>
   </header>
   <ul class="show" id="features">
-<li id="find"><button type="button" aria-pressed="true"><b>Find any old session</b><span>Search every project by words or file name.</span></button>
-<div class="see"><img src="find.png" width="1476" height="1072" alt="Searching for login finds matching sessions in different projects"></div></li>
-<li id="share"><button type="button" aria-pressed="false"><b>Share a session</b><span>As one web page, with likely secrets hidden.</span></button>
+<li id="share"><button type="button" aria-pressed="true"><b>Share a session</b><span>As one web page, with likely secrets hidden.</span></button>
 <div class="see"><img src="share.png" width="1476" height="1072" alt="Saving a chat as a web page that opens in any browser"></div></li>
+<li id="find"><button type="button" aria-pressed="false"><b>Find any old session</b><span>Search every project by words or file name.</span></button>
+<div class="see"><img src="find.png" width="1476" height="1072" alt="Searching for login finds matching sessions in different projects"></div></li>
 <li id="restore"><button type="button" aria-pressed="false"><b>Bring back deleted sessions</b><span>Restore puts the exact files back.</span></button>
 <div class="see"><img src="restore.png" width="1476" height="1072" alt="A deleted session marked Only in Sessionkeep, with a Restore to Claude Code button"></div></li>
 <li id="ask"><button type="button" aria-pressed="false"><b>Ask Claude about old work</b><span>Through a built-in MCP server.</span></button>
@@ -164,6 +167,7 @@ table,tbody,tr,tbody th{display:block;width:auto}thead{display:none}tr{border-to
   <h2>Questions</h2>
   <div>
 <details><summary>Is it really free?</summary><p>Yes, all of it, including search, restore, export and secret cleanup. If it helps you, you can support it with a donation. Donating unlocks nothing, because nothing is locked.</p></details>
+<details><summary>Can I send a session to someone?</summary><p>Yes. Share saves the chat as one web page that opens in any browser, so they don't need Sessionkeep. Tool steps and attachments are left out, and likely passwords and keys are hidden. Unusual ones can be missed, so read it before you send it.</p></details>
 <details><summary>Can it bring back sessions that are already gone?</summary><p>No. It can only save sessions that are still on your Mac when you install it.</p></details>
 <details><summary>Does it change Claude Code's files?</summary><p>No, it only reads them. It writes to Claude's folder only when you ask it to restore a session. If you choose to connect Claude, Claude Code adds Sessionkeep to its own settings.</p></details>
 <details><summary>How much space does it use?</summary><p>Less than the original files. Everything is compressed, and repeated images and PDFs are stored once.</p></details>

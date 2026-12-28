@@ -1,6 +1,6 @@
 <p align="center"><img src="build/logo.png" width="96" alt="Sessionkeep logo: a castle with a keyhole"></p>
 <h1 align="center">Sessionkeep</h1>
-<p align="center"><b>Keep every Claude Code session.</b><br>A free, private Mac app that saves your Claude Code history, so you can search it and bring it back.</p>
+<p align="center"><b>Keep every Claude Code session.</b><br>A free, private Mac app that saves your Claude Code history, so you can search it, share it and bring it back.</p>
 <p align="center">
   <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep.dmg"><b>Install for Mac (M1 or newer)</b></a> &nbsp;·&nbsp;
   <a href="https://github.com/Faraaz22/Session-Keep/releases/latest/download/Sessionkeep-Intel.dmg"><b>Install for Intel Macs</b></a> &nbsp;·&nbsp;
@@ -12,6 +12,8 @@
 
 Claude Code deletes your sessions after 30 days by default. Sessionkeep saves them automatically in an encrypted archive on your Mac, even while its window is closed.
 
+**New in 0.5.0:** [share a session](#share-a-session) as one web page that opens in any browser.
+
 ## Why I made it
 
 At work I had a lot of Claude Code tabs running at once, and it was hard to keep track of them. I kept going from tab to tab just to see what each one had changed. And when I went back to an old session, Claude Code had already deleted it.
@@ -22,15 +24,15 @@ It also lets sessions build on each other. Through MCP, a new session can look u
 
 ## What it does
 
-### Find any old session
-
-Search every project by words or file name, and jump to the exact message. Each session is laid out as your questions and Claude's answers, with the work in between folded away.
-
 ### Share a session
 
 Save a chat as one web page and send it to anyone. It opens in any browser, so they don't need Sessionkeep. It has your questions and Claude's replies, without the steps in between or your attachments. Likely passwords and keys are hidden, but unusual ones can be missed, so read it through before you send it.
 
-![Saving a chat as a web page](docs/share.png)
+![A session in Sessionkeep, and the same chat as a web page](docs/share-card.png)
+
+### Find any old session
+
+Search every project by words or file name, and jump to the exact message. Each session is laid out as your questions and Claude's answers, with the work in between folded away.
 
 ### Ask Claude about old work (MCP)
 
