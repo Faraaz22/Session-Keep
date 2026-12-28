@@ -84,9 +84,11 @@ export type EngineApi = {
   /** Without a folder, gives the session back to Claude Code itself. */
   restore(key: string, target?: string): { files: number; command: string };
   exportAll(target: string): { files: number; problems: string[] };
+  /** The chat as one web page, with likely secrets hidden. */
+  share(key: string): { title: string; html: string };
 };
 export type EngineCall = keyof EngineApi;
-export const ENGINE_CALLS: EngineCall[] = ['setup', 'recover', 'newRecoveryKey', 'sessions', 'search', 'session', 'block', 'attached', 'memoryVersion', 'find', 'commands', 'changes', 'secrets', 'secretValue', 'removeSecrets', 'ignoreSecret', 'deleteSession', 'allowAgain', 'verify', 'restore', 'exportAll'];
+export const ENGINE_CALLS: EngineCall[] = ['setup', 'recover', 'newRecoveryKey', 'sessions', 'search', 'session', 'block', 'attached', 'memoryVersion', 'find', 'commands', 'changes', 'secrets', 'secretValue', 'removeSecrets', 'ignoreSecret', 'deleteSession', 'allowAgain', 'verify', 'restore', 'exportAll', 'share'];
 
 export const THEMES = ['petrol', 'forest', 'cobalt', 'plum', 'clay', 'graphite'] as const;
 export type Appearance = { theme: (typeof THEMES)[number]; mode: 'system' | 'light' | 'dark' };
@@ -115,6 +117,8 @@ export type Bridge = {
   openPdf(...where: FileRef): Promise<void>;
   /** False when the user cancels. */
   saveFile(...where: FileRef): Promise<boolean>;
+  /** Saves the chat as a web page. Gives the file's path, or nothing when the user cancels. */
+  shareSession(key: string): Promise<string | undefined>;
   copy(text: string): Promise<void>;
   openLink(url: string): Promise<void>;
   showArchive(): Promise<void>;

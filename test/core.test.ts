@@ -15,6 +15,7 @@ import { turnsOf } from '../src/turns.ts';
 import { findSecrets, MARKER } from '../src/secrets.ts';
 import { refuseRealClaude, restore } from '../src/restore.ts';
 import { SearchIndex } from '../src/search-index.ts';
+import { sharePage } from '../app/share.ts';
 import { isNewer } from '../src/version.ts';
 import { runOnce } from '../src/watch.ts';
 
@@ -367,6 +368,30 @@ test('finds likely secrets without drowning them in noise', () => {
     const parts = Array.from({ length: Math.ceil(data.length / 700_000) }, (_, i) => data.subarray(i * 700_000, (i + 1) * 700_000));
     assert.deepEqual([...findSecrets(parts)].map((f) => f.value), [KEY], String(pad));
   }
+});
+
+test('a shared page holds only the chat, with secrets hidden and nothing active', () => {
+  richSession();
+  const path = join(project, `${ID}.jsonl`);
+  // The password is recognisable only in the tool output, and Claude repeats it in a sentence.
+  appendFileSync(path, [
+    claudeSays('b1', 'a5', 'm5', call('t9', 'Read', { file_path: '/code/app/.env' })),
+    result('b2', 'b1', 't9', `DB_PASSWORD=${PASSWORD}\nOTHER=tool-output-text`),
+    claudeSays('b3', 'b2', 'm6', { type: 'thinking', thinking: 'private-thought' }),
+    claudeSays('b4', 'b3', 'm7', { type: 'text', text: `I logged in with ${PASSWORD}. <script>alert(1)</script> ![x](https://example.com/x.png) [docs](https://example.com/docs) [bad](javascript:alert(1))` }),
+    user('b5', 'b4', '<command-name>/review</command-name>\n<command-message>review</command-message>\n<command-args>now</command-args>'),
+    user('b6', 'b5', `<b>mine</b> ${KEY}`),
+    rec('user', 'b7', 'b6', { role: 'user', content: [{ type: 'document', title: 'plan.csv', source: { type: 'text', media_type: 'text/plain', data: 'attached-contents' } }] }),
+  ].join(''));
+  const a = writer();
+  scan(a, claude);
+  const m = a.find(ID);
+  const { title, html } = sharePage(readSession(a, m).main!, m.files.map((f) => a.read(f)));
+  assert.equal(title, 'Fix database error');
+  for (const s of ['Why does the Prisma', 'Raise maxWait.', 'better question', 'Final answer', 'I logged in with [hidden secret]', '&lt;b&gt;mine&lt;/b&gt; [hidden secret]', '/review now', 'plan.csv', 'href="https://example.com/docs"'])
+    assert.ok(html.includes(s), s);
+  for (const s of [PASSWORD, KEY, 'tool-output-text', 'private-thought', 'attached-contents', 'abandoned', 'Summary so far', 'startmarker', 'zebra', '/code/app', '<script', '<img', 'src=', 'javascript:'])
+    assert.ok(!html.includes(s), s);
 });
 
 test('a removed secret is gone everywhere and never comes back', () => {

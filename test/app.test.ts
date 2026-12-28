@@ -379,6 +379,27 @@ test('the desktop app, from first launch to recovery', { timeout: 240_000 }, asy
     await page.getByRole('button', { name: 'Close settings' }).click();
   });
 
+  await step('shares the chat as a web page, without the secrets', async () => {
+    const path = join(dir, 'shared.html');
+    const answer = (r: object) => app!.evaluate(({ dialog }, x) => {
+      dialog.showSaveDialog = (async (_w: unknown, o: { defaultPath: string }) => ((globalThis as { offered?: string }).offered = o.defaultPath, x)) as never;
+    }, r);
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await shot(page, '5-share');
+    await answer({ canceled: true, filePath: '' });
+    await page.getByRole('button', { name: 'Save web page…' }).click();
+    await page.getByRole('button', { name: 'Save web page…', disabled: false }).waitFor();
+    assert.ok(!existsSync(path));
+    await answer({ canceled: false, filePath: path });
+    await page.getByRole('button', { name: 'Save web page…' }).click();
+    await sees(page, /Saved as .*shared\.html/);
+    assert.match(await app!.evaluate(() => (globalThis as { offered?: string }).offered!), /Fix checkout timeout\.html$/);
+    const html = readFileSync(path, 'utf8');
+    assert.ok(html.includes('The test key is [hidden secret]') && html.includes('hljs-keyword') && html.includes('Attached, not included: Quarterly plan.pdf'));
+    assert.ok(!html.includes(SECRET) && !html.includes('Marmalade') && !html.includes('Transaction already closed'));
+    if (shots) writeFileSync(join(shots, 'shared.html'), html);
+  });
+
   await step('restores to a folder and back to Claude Code, and exports', async () => {
     const choose = (path: string) => app!.evaluate(({ dialog }, p) => {
       dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as never;

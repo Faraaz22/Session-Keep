@@ -9,6 +9,7 @@ import { SearchIndex } from '../src/search-index.ts';
 import { claudeHome, createVault, hasRecoveryKey, hasVault, archiveHome, recoverVault, replaceRecoveryKey, unlockVault } from '../src/vault.ts';
 import { failures, turnsOf } from '../src/turns.ts';
 import { watch } from '../src/watch.ts';
+import { sharePage } from './share.ts';
 import type { EngineApi, FileChanges, Status, ViewBlock } from './api.ts';
 
 const CLIP = 3000;
@@ -300,6 +301,12 @@ const api: EngineApi = {
         problems.push(`${sessionKey(m)}: ${errorText(e)}`);
       }
     return { files, problems };
+  },
+  share(key) {
+    const m = manifest(key);
+    if (kindOf(m) !== 'session') throw new Error('only sessions can be shared');
+    const { archive } = ready();
+    return sharePage(load(key).conversation, m.files.map((f) => archive.read(f)));
   },
 };
 

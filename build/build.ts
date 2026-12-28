@@ -13,7 +13,7 @@ rmSync('dist', { recursive: true, force: true });
 await Promise.all([
   bundle({
     entryPoints: { main: 'app/main.ts', preload: 'app/preload.ts', engine: 'app/engine.ts', cli: 'src/cli.ts' },
-    outdir: 'dist', outExtension: { '.js': '.cjs' }, bundle: true, platform: 'node', format: 'cjs', target: 'node24',
+    outdir: 'dist', outExtension: { '.js': '.cjs' }, bundle: true, platform: 'node', format: 'cjs', target: 'node24', define: { 'process.env.NODE_ENV': '"production"' },
     external: ['electron', 'better-sqlite3-multiple-ciphers'], logLevel: 'warning',
   }),
   page({ root: 'app/ui', base: './', logLevel: 'warn', plugins: [react(), tailwind()], build: { outDir: '../../dist/ui', emptyOutDir: true, modulePreload: false } }),

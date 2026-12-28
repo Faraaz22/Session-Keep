@@ -59,6 +59,14 @@ export function* findSecrets(parts: Iterable<Buffer>): Generator<Found> {
   yield* search(carry, seen, Infinity);
 }
 
+/** Finds likely secrets in some texts, and returns a function that hides those same values anywhere. */
+export function secretHider(texts: Iterable<Iterable<Buffer>>): (s: string) => string {
+  const found = new Set<string>();
+  for (const parts of texts) for (const f of findSecrets(parts)) found.add(Buffer.from(f.value, 'latin1').toString('utf8'));
+  const values = [...found].sort((a, b) => b.length - a.length);
+  return (s) => values.reduce((t, value) => t.replaceAll(value, '[hidden secret]'), s);
+}
+
 export const preview = (kind: string, value: string) =>
   kind === 'Private key' ? `${value.length} characters`
   : kind === GENERIC || kind.startsWith('Password') ? `${value.slice(0, 2)}${'•'.repeat(6)}, ${value.length} characters`

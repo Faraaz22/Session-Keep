@@ -179,13 +179,21 @@ handle('open-pdf', async (...where: FileRef) => {
   if (file.type !== 'application/pdf') throw new Error('this is not a PDF');
   await openPdf(file.name, file.data);
 });
+const fileName = (s: string) => s.replace(/[\x00-\x1f/\\:]/g, '_').replace(/^\.+/, '');
 handle('save-file', async (...where: FileRef) => {
   const file = await askEngine('attached', where);
-  const name = file.name.replace(/[\x00-\x1f/\\:]/g, '_').replace(/^\.+/, '') || 'Attachment';
+  const name = fileName(file.name) || 'Attachment';
   const r = await dialog.showSaveDialog(window!, { defaultPath: join(app.getPath('downloads'), name), message: 'The saved copy is not encrypted.' });
   if (r.canceled || !r.filePath) return false;
   writeAtomic(r.filePath, Buffer.from(file.data));
   return true;
+});
+handle('share-session', async (key: string) => {
+  const { title, html } = await askEngine('share', [key]);
+  const r = await dialog.showSaveDialog(window!, { defaultPath: join(app.getPath('downloads'), `${fileName(title).slice(0, 80).trim() || 'Session'}.html`), message: 'The saved page is not encrypted.' });
+  if (r.canceled || !r.filePath) return;
+  writeAtomic(r.filePath, html);
+  return r.filePath;
 });
 handle('copy', (text: string) => clipboard.writeText(text));
 handle('open-link', (url: string) => {

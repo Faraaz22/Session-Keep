@@ -31,6 +31,7 @@ const bridge: Bridge = {
   donate: () => ask('donate'),
   openPdf: (...where) => ask('open-pdf', ...where),
   saveFile: (...where) => ask('save-file', ...where),
+  shareSession: (key) => ask('share-session', key),
   copy: (text) => ask('copy', text),
   openLink: (url) => ask('open-link', url),
   showArchive: () => ask('show-archive'),

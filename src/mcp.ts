@@ -6,7 +6,7 @@ import { Archive, kindOf } from './archive.ts';
 import { errorText } from './files.ts';
 import { readSession, type Block, type Conversation, type Message } from './parse.ts';
 import { SearchIndex, searchWords } from './search-index.ts';
-import { findSecrets } from './secrets.ts';
+import { secretHider } from './secrets.ts';
 import { failures, turnsOf } from './turns.ts';
 import { archiveHome, unlockVault } from './vault.ts';
 import type { Health } from './watch.ts';
@@ -49,11 +49,7 @@ const TOOLS = [
 ].map((t) => ({ ...t, annotations: { readOnlyHint: true, openWorldHint: false } }));
 
 /** Likely passwords and keys are never handed over, even when the user has not removed them yet. */
-export function hideSecrets(s: string): string {
-  const found = new Set([...findSecrets([Buffer.from(s)])].map((f) => Buffer.from(f.value, 'latin1').toString('utf8')));
-  for (const value of [...found].sort((a, b) => b.length - a.length)) s = s.replaceAll(value, '[hidden secret]');
-  return s;
-}
+export const hideSecrets = (s: string) => secretHider([[Buffer.from(s)]])(s);
 
 const day = (iso?: string | null) => (iso ? iso.slice(0, 10) : 'no date');
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();

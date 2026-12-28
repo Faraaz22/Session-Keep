@@ -288,7 +288,7 @@ const MessageItem = memo(({ m, blocks, aimed, session, agent }: { m: ViewMessage
 });
 
 type Tab = 'story' | 'files' | 'commands';
-type Panel = 'restore' | 'delete';
+type Panel = 'share' | 'restore' | 'delete';
 
 export function Reader({ session, target, revision, all, setAll, inset, onDeleted }: {
   session: string; target?: { seq: number; agent?: string }; revision: number; all: boolean; setAll: (all: boolean) => void; inset: boolean; onDeleted: () => void;
@@ -402,6 +402,12 @@ export function Reader({ session, target, revision, all, setAll, inset, onDelete
     setPanel(undefined);
     setNotice({ text: `${r.files ? `Restored ${plural(r.files, 'file')}` : 'Everything was already there'}${folder ? ` in ${folder}` : ''}. To continue the session, run this in a terminal:`, command: r.command });
   });
+  const share = () => act(async () => {
+    const path = await bridge.shareSession(session);
+    if (!path) return;
+    setPanel(undefined);
+    setNotice({ text: `Saved as ${path}. Open it to check it, then send it to anyone.` });
+  });
   const remove = () => act(async () => {
     await bridge.call('deleteSession', session);
     onDeleted();
@@ -429,6 +435,7 @@ export function Reader({ session, target, revision, all, setAll, inset, onDelete
             </select>
           )}
           <IconButton icon="find" label="Find" aria-pressed={finding} onClick={() => setFinding(!finding)} />
+          {isSession && !agent && <IconButton icon="share" label="Share" text aria-expanded={panel === 'share'} onClick={() => toggle('share')} />}
           {isSession && <IconButton icon="restore" label="Restore" text aria-expanded={panel === 'restore'} onClick={() => toggle('restore')} />}
           {isSession && <IconButton icon="trash" label="Delete" text aria-expanded={panel === 'delete'} onClick={() => toggle('delete')} />}
         </div>
@@ -444,6 +451,13 @@ export function Reader({ session, target, revision, all, setAll, inset, onDelete
       {(finding || panel || notice || error) && (
         <div className="shrink-0 space-y-1.5 border-b border-line bg-raised px-3 py-1.5 text-[12px]">
           {finding && <Find session={session} agent={agent} goTo={goTo} close={() => setFinding(false)} />}
+          {panel === 'share' && !agent && (
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1">Save this chat as a web page that opens in any browser? It has your questions and Claude's replies, without steps or attachments. Likely passwords and keys are hidden, but unusual ones can be missed, so check it before you send it.</p>
+              <button className="btn" onClick={() => setPanel(undefined)}>Cancel</button>
+              <button className="btn-small" disabled={busy} onClick={() => void share()}>Save web page…</button>
+            </div>
+          )}
           {panel === 'restore' && (view.originalDeleted ? (
             <div className="flex items-center gap-2">
               <p className="min-w-0 flex-1">Give this session back to Claude Code? Only missing files are added. Nothing is replaced.</p>
